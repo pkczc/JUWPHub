@@ -2,11 +2,11 @@ package edu.jxslu.schedule.ui.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
+import edu.jxslu.schedule.ui.style.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,14 +76,14 @@ fun CasLoginDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it.trim() },
-                    label = { Text("学号") },
+                    labelText = "学号",
                     singleLine = true,
                     enabled = !busy,
                 )
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("统一认证密码") },
+                    labelText = "统一认证密码",
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     enabled = !busy,

@@ -26,20 +26,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.ModalBottomSheet
+import edu.jxslu.schedule.ui.style.OutlinedButton
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TextButton
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -411,7 +411,7 @@ private fun LoginSection(state: QzxyUiState, viewModel: QzxyViewModel) {
                 OutlinedTextField(
                     value = state.code,
                     onValueChange = viewModel::updateCode,
-                    label = { Text("短信验证码") },
+                    labelText = "短信验证码",
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
@@ -427,7 +427,7 @@ private fun LoginSection(state: QzxyUiState, viewModel: QzxyViewModel) {
             OutlinedTextField(
                 value = state.password,
                 onValueChange = viewModel::updatePassword,
-                label = { Text("密码") },
+                labelText = "密码",
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier

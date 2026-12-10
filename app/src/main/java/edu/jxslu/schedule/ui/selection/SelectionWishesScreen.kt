@@ -16,18 +16,18 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
+import edu.jxslu.schedule.ui.style.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TextButton
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -417,13 +417,13 @@ private fun WishEditDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("课程名关键词（必填）") },
+                    labelText = "课程名关键词（必填）",
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = teacher,
                     onValueChange = { teacher = it },
-                    label = { Text("教师名关键词（可选）") },
+                    labelText = "教师名关键词（可选）",
                     singleLine = true,
                 )
                 Column {
@@ -445,7 +445,7 @@ private fun WishEditDialog(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("备注（可选）") },
+                    labelText = "备注（可选）",
                     singleLine = true,
                 )
                 error?.let {

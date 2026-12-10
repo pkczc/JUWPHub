@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -157,7 +157,7 @@ fun PowerRoomPickerSheet(
                             OutlinedTextField(
                                 value = search,
                                 onValueChange = { search = it },
-                                placeholder = { Text("搜索$levelName") },
+                                placeholderText = "搜索$levelName",
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )

@@ -42,7 +42,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import edu.jxslu.schedule.ui.style.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -52,7 +52,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -129,8 +129,12 @@ import edu.jxslu.schedule.ui.qzxy.QzxyEntrySheet
 import edu.jxslu.schedule.ui.ujing.UjingEntrySheet
 import edu.jxslu.schedule.ui.water.WaterEntrySheet
 import com.google.zxing.client.android.Intents
+import edu.jxslu.schedule.ui.style.MiuixNavigation
 import edu.jxslu.schedule.ui.theme.JuwTheme
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.ui.theme.Motion
+import edu.jxslu.schedule.domain.UiStyle
+import top.yukonga.miuix.kmp.basic.NavigationItem
 import edu.jxslu.schedule.ui.theme.semanticColors
 import edu.jxslu.schedule.ui.today.TodayScreen
 import edu.jxslu.schedule.ui.water.WaterViewModel
@@ -390,8 +394,8 @@ internal fun subpageForRoute(route: String?): SubpageScreen? = when (route) {
  * DataStore 第一份数据必然晚于任何窗口的首帧，而「外观与交互」这类二级页每次打开都是
  * 新建的独立窗口、都要过一次空窗期。没有快照时首帧只能按默认值渲染——用户会看到
  * 「先闪一下默认主题、再跳成自己选的配色」（2026-09-28 用户反馈）。动态取色开关与
- * 深浅模式同理，一并快照。做法与 [floatingNavBarEffective] 同源：首次同步读一份真值，
- * 此后每个窗口真值到达时回写刷新，后续窗口直接吃缓存、不再阻塞主线程。
+ * 深浅模式与界面风格一并快照。冷启动复用启动偏好的同步读取，
+ * 之后新窗口用共享偏好流的最近值渲染首帧。
  *
  * 与 [floatingNavBarEffective] 的区别：主题**不冻结**——它本就实时生效，快照只在
  * 首帧与真值之间垫一脚；用户改完配色，下一个窗口的首帧就用新值。
@@ -405,9 +409,16 @@ private data class ThemeSnapshot(
     val palette: ThemePalette,
     /** 字体缩放锁定（「固定字体大小」）：首帧也要用真值，否则关掉开关的窗口会先渲染一帧固定字号。 */
     val fontScaleLocked: Boolean,
+    val uiStyle: UiStyle,
 )
 
-private var themeSnapshot: ThemeSnapshot? = null
+private fun DisplayPrefs.toThemeSnapshot() = ThemeSnapshot(
+    themeMode = themeMode,
+    dynamicColor = dynamicColor,
+    palette = themePalette,
+    fontScaleLocked = fontScaleLocked,
+    uiStyle = uiStyle,
+)
 
 /**
  * 启动期一次性预载的显示偏好 + 首启标记（2026-10-02 立，2026-11-06 收口）。
@@ -419,7 +430,7 @@ private var themeSnapshot: ThemeSnapshot? = null
  *
  * 现在把「显示偏好 + `onboarding_seen`」放进**同一个 `runBlocking`**——两个键同属一份
  * `displayDataStore`，一次读完。主题快照与悬浮栏都吃这份缓存
- * （前者每窗口回写垫首帧，后者本来就是「重启生效」的冻结语义）。
+ * （主题在共享流首次发射后用最近值，悬浮栏保留「重启生效」的冻结语义）。
  *
  * shortcut: 真实收益是**少两次 `runBlocking` + 两次 Flow 收集**（µs 级），不是「少两次磁盘读」
  * ——旧版 `shouldShowOnboarding()` 那一读就已经是整份 DataStore 的冷读，后面两处本来吃缓存
@@ -449,10 +460,6 @@ private fun startupSnapshotBlocking(): StartupSnapshot = startupSnapshot ?: runC
 }.getOrDefault(StartupSnapshot(DisplayPrefs()))
     .also { startupSnapshot = it }
 
-private fun readThemeSnapshotBlocking(): ThemeSnapshot = startupSnapshotBlocking().prefs.let {
-    ThemeSnapshot(it.themeMode, it.dynamicColor, it.themePalette, it.fontScaleLocked)
-}
-
 /**
  * 主题在根上解析：深浅色由显示偏好里的 [ThemeMode] 决定（默认跟随系统），
  * 强制浅/深时忽略系统设置。放在 setContent 最外层，全 App（含弹层）统一生效。
@@ -460,36 +467,27 @@ private fun readThemeSnapshotBlocking(): ThemeSnapshot = startupSnapshotBlocking
  */
 @Composable
 internal fun JuwRoot(content: @Composable () -> Unit) {
-    val prefs by Graph.repository(LocalContext.current).displayPrefs
-        .collectAsStateWithLifecycle(initialValue = null)
-    // 真值到达前用进程快照兜首帧（不是默认值，见 ThemeSnapshot 的 KDoc）
-    val snapshot = themeSnapshot ?: readThemeSnapshotBlocking().also { themeSnapshot = it }
-    val themeMode = prefs?.themeMode ?: snapshot.themeMode
-    val dynamicColor = prefs?.dynamicColor ?: snapshot.dynamicColor
-    val palette = prefs?.themePalette ?: snapshot.palette
-    val fontScaleLocked = prefs?.fontScaleLocked ?: snapshot.fontScaleLocked
-    // 真值到达（或用户改了）就回写快照，供下一个窗口的首帧直接用
-    if (prefs != null) {
-        themeSnapshot = ThemeSnapshot(themeMode, dynamicColor, palette, fontScaleLocked)
-    }
-    val darkTheme = when (themeMode) {
+    val displayPrefs = Graph.repository(LocalContext.current).displayPrefs
+    val prefs by displayPrefs.collectAsStateWithLifecycle(initialValue = displayPrefs.replayCache.lastOrNull())
+    val snapshot = prefs?.toThemeSnapshot() ?: startupSnapshotBlocking().prefs.toThemeSnapshot()
+    val darkTheme = when (snapshot.themeMode) {
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
         ThemeMode.System -> isSystemInDarkTheme()
     }
     // 动态取色默认关；关着时用内置配色里选中的那套（默认晴空蓝），开着才跟壁纸
-    JuwTheme(
-        darkTheme = darkTheme,
-        dynamicColor = dynamicColor,
-        palette = palette,
-    ) {
-        // 字体缩放锁定（「固定字体大小」，默认开）：全 App 唯一的字形缩放覆盖点。
-        // 立即生效：开关一动，displayPrefs 发射，这里跟着重组
-        ProvideFixedFontScale(locked = fontScaleLocked) {
-            // 预报名仪表板（DESIGN §4.45，2026-10-21）：JuwRoot 是全 App 共用根，
-            // 主窗口与设置等独立窗口都会弹；与内容同级，弹层压在页面之上。
-            edu.jxslu.schedule.ui.wenqu.WenquPreregDashboardHost()
-            content()
+    CompositionLocalProvider(LocalUiStyle provides snapshot.uiStyle) {
+        JuwTheme(
+            darkTheme = darkTheme,
+            dynamicColor = snapshot.dynamicColor,
+            palette = snapshot.palette,
+        ) {
+            // 字体缩放锁定（「固定字体大小」，默认开）：全 App 唯一的字形缩放覆盖点。
+            ProvideFixedFontScale(locked = snapshot.fontScaleLocked) {
+                // 预报名仪表板（DESIGN §4.45，2026-10-21）：与窗口内容同级。
+                edu.jxslu.schedule.ui.wenqu.WenquPreregDashboardHost()
+                content()
+            }
         }
     }
 }
@@ -632,20 +630,33 @@ private fun AppBottomBar(
     currentRoute: String?,
     onSelect: (BottomTab) -> Unit,
 ) {
-    if (floating) {
-        Box(
-            modifier = Modifier
+    val miuix = LocalUiStyle.current == UiStyle.Miuix
+    if (floating || miuix) {
+        val modifier = if (floating) {
+            Modifier
                 .fillMaxWidth()
                 // 先让开手势条，再留 12dp：胶囊离屏幕底的距离 = 手势条 + 12dp
                 .navigationBarsPadding()
                 .padding(horizontal = FloatingBarSideMargin)
-                .padding(bottom = FloatingBarBottomMargin),
-        ) {
-            FloatingNavBarPill(tabs = tabs, currentRoute = currentRoute, onSelect = onSelect)
+                .padding(bottom = FloatingBarBottomMargin)
+        } else {
+            Modifier
+        }
+        Box(modifier) {
+            if (miuix) {
+                MiuixNavigation(
+                    items = tabs.map { NavigationItem(stringResource(it.labelRes), it.icon) },
+                    selectedIndex = tabs.indexOfFirst { it.route == currentRoute },
+                    height = if (floating) FloatingPillHeight else PlainBottomBarHeight,
+                    floating = floating,
+                    onSelect = { index -> onSelect(tabs[index]) },
+                )
+            } else {
+                FloatingNavBarPill(tabs = tabs, currentRoute = currentRoute, onSelect = onSelect)
+            }
         }
         return
     }
-    val colorScheme = MaterialTheme.colorScheme
     NavigationBar(
         containerColor = NavigationBarDefaults.containerColor,
         tonalElevation = NavigationBarDefaults.Elevation,

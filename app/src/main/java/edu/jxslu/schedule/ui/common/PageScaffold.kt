@@ -22,12 +22,12 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -197,6 +197,7 @@ fun PageScaffold(
                 },
                 navigationIcon = { PageBackButton(onBack) },
                 actions = actions,
+                miuixTitle = title,
             )
         },
         snackbarHost = { AppSnackbarHost(snackbar) },
@@ -290,6 +291,7 @@ fun PageScaffoldColumn(
                 },
                 navigationIcon = { PageBackButton(onBack) },
                 actions = actions,
+                miuixTitle = title,
             )
         },
         snackbarHost = { AppSnackbarHost(snackbar) },

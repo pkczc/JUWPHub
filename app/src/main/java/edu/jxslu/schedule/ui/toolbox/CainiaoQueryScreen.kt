@@ -12,16 +12,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -145,7 +145,7 @@ fun CainiaoQueryScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 4,
                     maxLines = 8,
-                    placeholder = { Text("粘贴运单号：逗号、换行、空格分隔都行") },
+                    placeholderText = "粘贴运单号：逗号、换行、空格分隔都行",
                     trailingIcon = {
                         if (input.isNotEmpty()) {
                             IconButton(onClick = { input = "" }) {

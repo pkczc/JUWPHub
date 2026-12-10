@@ -159,6 +159,8 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    // 0.4.5 uses this project's Kotlin 2.1.21 toolchain.
+    implementation("top.yukonga.miuix.kmp:miuix-android:0.4.5")
 
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

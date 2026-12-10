@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,27 +15,38 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
+import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
+import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.ui.style.Card
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.domain.UiStyle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
+import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
+import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.extra.SuperArrow
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 /**
  * 设置行统一网格：开关行 / 跳转行 / 纯展示行**等高**（DESIGN §3.3）。
@@ -75,11 +87,16 @@ fun SettingsSection(
     titleTag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val containerColor = if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixTheme.colorScheme.surface
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            containerColor = containerColor,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -154,6 +171,22 @@ fun SettingItem(
     titleTag: String? = null,
 ) {
     val haptics = rememberAppHaptics()
+    if (LocalUiStyle.current == UiStyle.Miuix && onClick != null && showArrow && trailing == null && titleTag == null) {
+        SuperArrow(
+            title = title,
+            summary = subtitle.ifBlank { null },
+            leftAction = if (icon == null) null else { { SettingsIconBadge(icon) } },
+            rightText = value,
+            modifier = modifier.fillMaxWidth().heightIn(min = SettingsRowMinHeight),
+            insideMargin = PaddingValues(vertical = SettingsRowVerticalPadding),
+            onClick = {
+                haptics.tap()
+                onClick()
+            },
+            enabled = enabled,
+        )
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -322,19 +355,49 @@ fun SettingChoiceRow(
                 }
             }
         }
-        SingleChoiceSegmentedButtonRow(
-            Modifier.fillMaxWidth().padding(top = 8.dp, bottom = SettingsRowVerticalPadding),
-        ) {
-            options.forEachIndexed { index, label ->
-                SegmentedButton(
-                    selected = index == selectedIndex,
-                    onClick = { onSelect(index) },
-                    // 不显示选中对勾：选中段自带填充色，图标徒增视觉噪音
-                    icon = {},
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.height(36.dp),
-                )
+        val controlsModifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = SettingsRowVerticalPadding)
+        if (LocalUiStyle.current == UiStyle.Miuix) {
+            val colors = MiuixTheme.colorScheme
+            val shape = SmoothRoundedCornerShape(12.dp)
+            Row(controlsModifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                options.forEachIndexed { index, label ->
+                    val selected = index == selectedIndex
+                    MiuixSurface(
+                        modifier = Modifier.weight(1f).clip(shape).selectable(
+                            selected = selected,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(index) },
+                        ),
+                        color = if (selected) colors.primary else colors.secondaryVariant,
+                        shape = shape,
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            MiuixText(
+                                text = label,
+                                color = if (selected) colors.onPrimary else colors.onSecondaryVariant,
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            SingleChoiceSegmentedButtonRow(controlsModifier) {
+                options.forEachIndexed { index, label ->
+                    SegmentedButton(
+                        selected = index == selectedIndex,
+                        onClick = { onSelect(index) },
+                        // 不显示选中对勾：选中段自带填充色，图标徒增视觉噪音
+                        icon = {},
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                        modifier = Modifier.height(36.dp),
+                    )
+                }
             }
         }
     }

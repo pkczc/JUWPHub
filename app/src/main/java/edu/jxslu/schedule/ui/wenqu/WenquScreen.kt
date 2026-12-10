@@ -25,23 +25,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
+import edu.jxslu.schedule.ui.style.SmallFloatingActionButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -599,7 +599,7 @@ private fun LoginContent(state: WenquViewModel.UiState, vm: WenquViewModel) {
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = it.filter { ch -> ch.isDigit() }.take(11) },
-            label = { Text("手机号") },
+            labelText = "手机号",
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             modifier = Modifier.fillMaxWidth(),
@@ -610,7 +610,7 @@ private fun LoginContent(state: WenquViewModel.UiState, vm: WenquViewModel) {
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("密码") },
+                labelText = "密码",
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -647,7 +647,7 @@ private fun LoginContent(state: WenquViewModel.UiState, vm: WenquViewModel) {
             OutlinedTextField(
                 value = captcha,
                 onValueChange = { captcha = it.filter { ch -> ch.isDigit() }.take(6) },
-                label = { Text("短信验证码") },
+                labelText = "短信验证码",
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                 modifier = Modifier.fillMaxWidth(),
@@ -656,7 +656,7 @@ private fun LoginContent(state: WenquViewModel.UiState, vm: WenquViewModel) {
             OutlinedTextField(
                 value = newPassword,
                 onValueChange = { newPassword = it },
-                label = { Text("设置密码") },
+                labelText = "设置密码",
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

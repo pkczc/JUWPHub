@@ -20,22 +20,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import edu.jxslu.schedule.ui.style.Button
+import edu.jxslu.schedule.ui.style.DropdownMenu
+import edu.jxslu.schedule.ui.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedButton
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TextButton
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -615,7 +615,7 @@ private fun SelectionFilterCard(
         OutlinedTextField(
             value = draft.keyword,
             onValueChange = { onChange(draft.copy(keyword = it)) },
-            label = { Text("课程（编号 / 名称）") },
+            labelText = "课程（编号 / 名称）",
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (enabled) onQuery() }),
@@ -624,7 +624,7 @@ private fun SelectionFilterCard(
         OutlinedTextField(
             value = draft.teacher,
             onValueChange = { onChange(draft.copy(teacher = it)) },
-            label = { Text("上课教师") },
+            labelText = "上课教师",
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { if (enabled) onQuery() }),

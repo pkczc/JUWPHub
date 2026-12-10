@@ -18,11 +18,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.ui.style.HorizontalDivider
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.ui.theme.Motion
+import edu.jxslu.schedule.domain.UiStyle
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 /**
  * 全 App「描边卡片」的唯一规格出处（DESIGN §3.2）。
@@ -84,9 +92,17 @@ fun AppCard(
 ) {
     // 触感实例在这里取（与列表行同口径：每行一份 AppHaptics，内部按开关短路）
     val haptics = rememberAppHaptics()
+    val miuix = LocalUiStyle.current == UiStyle.Miuix
+    val shape = if (miuix) {
+        remember { SmoothRoundedCornerShape(MiuixCardDefaults.CornerRadius) }
+    } else {
+        AppCardDefaults.Shape
+    }
     val containerColor by animateColorAsState(
         targetValue = if (highlighted && highlightedFill) {
             MaterialTheme.colorScheme.surfaceContainerHigh
+        } else if (miuix) {
+            MiuixTheme.colorScheme.surface
         } else {
             MaterialTheme.colorScheme.surface
         },
@@ -96,6 +112,8 @@ fun AppCard(
     val borderColor by animateColorAsState(
         targetValue = if (highlighted) {
             MaterialTheme.colorScheme.primary
+        } else if (miuix) {
+            Color.Transparent
         } else {
             MaterialTheme.colorScheme.outlineVariant
         },
@@ -114,12 +132,12 @@ fun AppCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(AppCardDefaults.Shape)
+            .clip(shape)
             .background(containerColor)
             .border(
                 width = borderWidth,
                 color = borderColor,
-                shape = AppCardDefaults.Shape,
+                shape = shape,
             )
             .then(
                 if (onClick == null && onLongClick == null) {
@@ -193,7 +211,7 @@ fun AppCardRow(
 /** 卡片内分隔线（同一张卡里区分两组内容，比再切一张卡更省纵向空间）。 */
 @Composable
 fun AppCardDivider(modifier: Modifier = Modifier) {
-    androidx.compose.material3.HorizontalDivider(
+    HorizontalDivider(
         modifier = modifier,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
     )

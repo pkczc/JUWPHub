@@ -24,14 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TextButton
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -529,7 +529,7 @@ private fun onAddClicked(context: Context, receiver: Class<*>): String? =
 /** 卡内两行之间的换气线（与分区卡的克制风格一致）。 */
 @Composable
 private fun WidgetEntryDivider() {
-    androidx.compose.material3.HorizontalDivider(
+    edu.jxslu.schedule.ui.style.HorizontalDivider(
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
     )
 }

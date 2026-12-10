@@ -18,9 +18,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -455,7 +455,7 @@ fun CourseEditorFields(
     OutlinedTextField(
         value = teacher,
         onValueChange = onTeacher,
-        label = { Text("教师") },
+        labelText = "教师",
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
     )
@@ -463,7 +463,7 @@ fun CourseEditorFields(
     OutlinedTextField(
         value = position,
         onValueChange = onPosition,
-        label = { Text("地点") },
+        labelText = "地点",
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
     )

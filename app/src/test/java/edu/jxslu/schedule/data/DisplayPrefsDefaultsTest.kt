@@ -3,6 +3,7 @@ package edu.jxslu.schedule.data
 import edu.jxslu.schedule.data.prefs.DisplayPrefs
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemePalette
+import edu.jxslu.schedule.domain.UiStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -40,5 +41,22 @@ class DisplayPrefsDefaultsTest {
         val prefs = DisplayPrefs()
         assertFalse("动态取色默认关（默认观感固定晴空蓝）", prefs.dynamicColor)
         assertEquals("默认配色晴空蓝（DESIGN §3.3）", ThemePalette.SkyBlue, prefs.themePalette)
+    }
+
+    @Test
+    fun missingOrUnknownUiStyleDefaultsToMaterial3() {
+        assertEquals(UiStyle.Material3, DisplayPrefs().uiStyle)
+        assertEquals(UiStyle.Material3, UiStyle.fromId(null))
+        assertEquals(UiStyle.Material3, UiStyle.fromId(""))
+        assertEquals(UiStyle.Material3, UiStyle.fromId("unknown"))
+    }
+
+    @Test
+    fun storedUiStylesRoundTrip() {
+        assertEquals(UiStyle.Material3, UiStyle.fromId("material3"))
+        assertEquals(UiStyle.Miuix, UiStyle.fromId("miuix"))
+        UiStyle.entries.forEach { style ->
+            assertEquals(style, UiStyle.fromId(style.id))
+        }
     }
 }

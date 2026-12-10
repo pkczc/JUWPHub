@@ -27,6 +27,7 @@ import edu.jxslu.schedule.ui.common.ImportTarget
 import edu.jxslu.schedule.ui.common.importSuccessText
 import edu.jxslu.schedule.ui.common.readTextFromUri
 import edu.jxslu.schedule.ui.common.resolveImportTarget
+import edu.jxslu.schedule.domain.UiStyle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -413,6 +414,10 @@ class MeViewModel(private val repo: ScheduleRepository) : ViewModel() {
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { repo.setThemeMode(mode) }
+    }
+
+    fun setUiStyle(style: UiStyle) {
+        viewModelScope.launch { repo.setUiStyle(style) }
     }
 
     /** 触感反馈开关（全局，写入 DataStore）。 */

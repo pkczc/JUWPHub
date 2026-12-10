@@ -22,20 +22,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedButton
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import edu.jxslu.schedule.ui.style.TextButton
+import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -411,7 +411,7 @@ fun CampusCardSettingsScreen(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it.filter { c -> c.isDigit() } },
-                        label = { Text(if (viewModel.hasSavedAccount) "学号（已保存，可覆盖）" else "学号") },
+                        labelText = if (viewModel.hasSavedAccount) "学号（已保存，可覆盖）" else "学号",
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
@@ -420,7 +420,7 @@ fun CampusCardSettingsScreen(
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it.filter { c -> c.isDigit() } },
-                        label = { Text(if (viewModel.hasSavedAccount) "密码（留空沿用已保存）" else "查询密码") },
+                        labelText = if (viewModel.hasSavedAccount) "密码（留空沿用已保存）" else "查询密码",
                         singleLine = true,
                         visualTransformation =
                             if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),

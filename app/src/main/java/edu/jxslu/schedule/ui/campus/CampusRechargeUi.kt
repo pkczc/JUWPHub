@@ -127,7 +127,7 @@ fun RechargeSheet(
                     )
                 }
             }
-            androidx.compose.material3.OutlinedTextField(
+            edu.jxslu.schedule.ui.style.OutlinedTextField(
                 value = amount,
                 onValueChange = { raw ->
                     // 两位小数内、一位小数点；空串放行
@@ -159,14 +159,14 @@ fun RechargeSheet(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("20", "30", "50", "100", "200").forEach { preset ->
-                    androidx.compose.material3.OutlinedButton(
+                    edu.jxslu.schedule.ui.style.OutlinedButton(
                         onClick = { amount = preset },
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(0.dp),
                     ) { Text(preset) }
                 }
             }
-            androidx.compose.material3.Button(
+            edu.jxslu.schedule.ui.style.Button(
                 onClick = { confirmStep = true },
                 enabled = valid,
                 modifier = Modifier.fillMaxWidth(),

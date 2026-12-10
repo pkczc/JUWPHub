@@ -5,6 +5,9 @@
     <string name="tab_week">课表</string>
     <string name="tab_jw">教务</string>
     <string name="settings_title">设置</string>
+    <string name="appearance_ui_style">界面风格</string>
+    <string name="appearance_ui_style_material3">Material 3</string>
+    <string name="appearance_ui_style_miuix">Miuix</string>
 
     <!-- 课表小组件（DESIGN §3.6）。label 会作为条目名显示在桌面小组件选择器里。
          2026-09-20 起只有一个条目：尺寸拖大拖小自适应（紧凑 / 今日列表 / 本周网格），

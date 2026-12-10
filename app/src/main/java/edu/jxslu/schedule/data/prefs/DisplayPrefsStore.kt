@@ -36,6 +36,7 @@ import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.TimetablePrefs
+import edu.jxslu.schedule.domain.UiStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,6 +44,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 import java.time.ZoneId
+
+private val KEY_UI_STYLE = stringPreferencesKey("ui_style")
 
 /**
  * 全局偏好存储（DESIGN §4.9）。
@@ -119,6 +122,10 @@ class DisplayPrefsStore(internal val context: Context) {
     val themeMode: Flow<ThemeMode> = context.displayDataStore.data.map { p ->
         themeModeFromName(p[KEY_THEME_MODE])
     }
+
+    val uiStyle: Flow<UiStyle> = context.displayDataStore.data.map { p ->
+        UiStyle.fromId(p.asMap()[KEY_UI_STYLE] as? String)
+    }.distinctUntilChanged()
 
     /** 触感反馈开关。全局项：交互手感属于设备级偏好，不随课表切换。 */
     val hapticsEnabled: Flow<Boolean> = context.displayDataStore.data.map { p ->
@@ -1359,6 +1366,8 @@ class DisplayPrefsStore(internal val context: Context) {
     suspend fun setThemeMode(value: ThemeMode) {
         context.displayDataStore.edit { it[KEY_THEME_MODE] = value.name }
     }
+
+    suspend fun setUiStyle(value: UiStyle) = put(KEY_UI_STYLE, value.id)
 
     suspend fun setHapticsEnabled(value: Boolean) = put(KEY_HAPTICS_ENABLED, value)
 

@@ -23,12 +23,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.jxslu.schedule.Graph
+import edu.jxslu.schedule.R
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
 import edu.jxslu.schedule.domain.ThemePalette
@@ -58,11 +58,16 @@ import edu.jxslu.schedule.ui.common.SettingsSection
 import edu.jxslu.schedule.ui.common.rememberAppHaptics
 import edu.jxslu.schedule.ui.common.showNotice
 import edu.jxslu.schedule.ui.me.MeViewModel
+import edu.jxslu.schedule.ui.style.IconButton
+import edu.jxslu.schedule.ui.style.TopAppBar
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.domain.UiStyle
 import edu.jxslu.schedule.ui.theme.paletteSwatch
 import kotlinx.coroutines.launch
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Blur
 import me.rerere.hugeicons.stroke.ColorPicker
+import me.rerere.hugeicons.stroke.GridView
 import me.rerere.hugeicons.stroke.Home01
 import me.rerere.hugeicons.stroke.Palette
 import me.rerere.hugeicons.stroke.Star
@@ -120,6 +125,23 @@ fun AppearanceSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SettingsSection(title = "主题与字体") {
+                SettingChoiceRow(
+                    title = stringResource(R.string.appearance_ui_style),
+                    icon = HugeIcons.GridView,
+                    options = UiStyle.entries.map { style ->
+                        stringResource(
+                            when (style) {
+                                UiStyle.Material3 -> R.string.appearance_ui_style_material3
+                                UiStyle.Miuix -> R.string.appearance_ui_style_miuix
+                            },
+                        )
+                    },
+                    selectedIndex = UiStyle.entries.indexOf(LocalUiStyle.current),
+                    onSelect = { index ->
+                        haptics.toggle()
+                        viewModel.setUiStyle(UiStyle.entries[index])
+                    },
+                )
                 SettingChoiceRow(
                     title = "外观主题",
                     icon = HugeIcons.Palette,

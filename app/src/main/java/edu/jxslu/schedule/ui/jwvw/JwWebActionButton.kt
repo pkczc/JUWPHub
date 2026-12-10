@@ -1,7 +1,7 @@
 package edu.jxslu.schedule.ui.jwvw
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import edu.jxslu.schedule.JwImportActivity

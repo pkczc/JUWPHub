@@ -9,6 +9,7 @@ import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.TimetablePrefs
+import edu.jxslu.schedule.domain.UiStyle
 
 /** 上课提醒的「已发键」类别（DESIGN §3.7）：提前量通知与上课开始通知各自独立去重。 */
 enum class ReminderKeyKind(val prefix: String) {
@@ -178,6 +179,8 @@ data class DisplayPrefs(
      * 值仅作历史偏好保留，UI 不再消费。
      */
     val campusCardEnabled: Boolean = false,
+    /** 全局界面风格，独立于深浅模式和主题配色。 */
+    val uiStyle: UiStyle = UiStyle.Material3,
 )
 
 // 调课自动检测的 DetectSettings / DetectDefaults 与相关键、方法已随功能移除

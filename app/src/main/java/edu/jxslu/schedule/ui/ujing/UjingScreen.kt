@@ -30,19 +30,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import edu.jxslu.schedule.ui.style.AlertDialog
+import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import edu.jxslu.schedule.ui.style.OutlinedButton
+import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -608,7 +608,7 @@ private fun LoginSection(state: UjingUiState, viewModel: UjingViewModel) {
             OutlinedTextField(
                 value = state.mobile,
                 onValueChange = viewModel::onMobileChange,
-                label = { Text("手机号") },
+                labelText = "手机号",
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 enabled = !state.loggingIn,
@@ -621,7 +621,7 @@ private fun LoginSection(state: UjingUiState, viewModel: UjingViewModel) {
                 OutlinedTextField(
                     value = state.captcha,
                     onValueChange = viewModel::onCaptchaChange,
-                    label = { Text("短信验证码") },
+                    labelText = "短信验证码",
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     enabled = !state.loggingIn,

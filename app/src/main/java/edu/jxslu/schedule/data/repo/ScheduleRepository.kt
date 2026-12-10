@@ -58,9 +58,11 @@ import edu.jxslu.schedule.domain.TimetablePrefs
 import edu.jxslu.schedule.domain.TimeSlotRules
 import edu.jxslu.schedule.domain.TweakMode
 import edu.jxslu.schedule.domain.TweakPlan
+import edu.jxslu.schedule.domain.UiStyle
 import androidx.room.withTransaction
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -264,19 +266,20 @@ class ScheduleRepository(
     }.distinctUntilChanged()
 
     /**
-     * 内置主题配色并入基础偏好（DESIGN §3.3）：外层 combine 五参已满员，
-     * 单独并一层，copy 改动只在配色真的变了时透传（data class equals 去重）。
+     * 界面风格与内置主题配色并入基础偏好：外层 combine 五参已满员，
+     * 单独并一层，由 data class equals 去重。
      *
-     * **共享热流**（shareIn）：上游是 17 条 DataStore 订阅合成的冷流，此前每个收集者
+     * **共享热流**（shareIn）：上游由多个 DataStore 订阅合成，此前每个收集者
      * （rememberAppHaptics 全应用 60+ 个调用点）都各自重建并订阅整条链；收成共享后
      * 上游只有一份。`replay = 1` 让后到的订阅者立即拿到最近值；首个订阅者仍等
      * DataStore 首发射，与冷流语义一致（首帧由各调用点的 initialValue 兜底）。
      * `WhileSubscribed(5s)`：无人收集 5 秒后释放上游，不常驻。
      */
-    val displayPrefs: Flow<DisplayPrefs> = combine(
+    val displayPrefs: SharedFlow<DisplayPrefs> = combine(
         baseDisplayPrefs,
         prefs.themePalette,
-    ) { base, palette -> base.copy(themePalette = palette) }
+        prefs.uiStyle,
+    ) { base, palette, style -> base.copy(themePalette = palette, uiStyle = style) }
         .distinctUntilChanged()
         .shareIn(scope = Graph.appScope, started = SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -448,6 +451,8 @@ class ScheduleRepository(
     suspend fun setBgImageScale(value: BgScale) = updateViewPrefs { it.copy(bgImageScale = value) }
 
     suspend fun setThemeMode(value: ThemeMode) = prefs.setThemeMode(value)
+
+    suspend fun setUiStyle(value: UiStyle) = prefs.setUiStyle(value)
 
     /** 动态取色开关（全局，默认开）。 */
     suspend fun setDynamicColor(value: Boolean) = prefs.setDynamicColor(value)
