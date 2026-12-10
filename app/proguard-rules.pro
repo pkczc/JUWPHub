@@ -83,3 +83,5 @@
 -keep class com.autonavi.** { *; }
 -dontwarn com.amap.api.**
 -dontwarn com.autonavi.**
+# 11.2.000 仅在高德融合定位的软 RTK 分支实例化此类。单车定位使用系统 LocationManager。
+-dontwarn com.amap.ams.gnss.GnssSoftLocator
