@@ -1,13 +1,21 @@
 package edu.jxslu.schedule.ui.style
 
 import android.annotation.SuppressLint
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -48,7 +56,6 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -56,13 +63,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.ui.theme.Motion
 import edu.jxslu.schedule.domain.UiStyle
 import top.yukonga.miuix.kmp.basic.Checkbox as MiuixCheckbox
 import top.yukonga.miuix.kmp.basic.CheckboxDefaults as MiuixCheckboxDefaults
 import top.yukonga.miuix.kmp.basic.Slider as MiuixSlider
 import top.yukonga.miuix.kmp.basic.SliderDefaults as MiuixSliderDefaults
-import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
-import top.yukonga.miuix.kmp.basic.SwitchDefaults as MiuixSwitchDefaults
 import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
@@ -282,40 +288,51 @@ fun Switch(
         return
     }
 
-    // Keep tap and keyboard handling in one place, including rows with their own haptics.
     val palette = MiuixTheme.colorScheme
+    val thumbColor by animateColorAsState(
+        targetValue = when {
+            enabled && checked -> colors?.checkedThumbColor ?: palette.onPrimary
+            enabled -> colors?.uncheckedThumbColor ?: palette.onSecondary
+            checked -> colors?.disabledCheckedThumbColor ?: palette.disabledOnPrimary
+            else -> colors?.disabledUncheckedThumbColor ?: palette.disabledOnSecondary
+        },
+    )
+    val trackColor by animateColorAsState(
+        targetValue = when {
+            enabled && checked -> colors?.checkedTrackColor ?: palette.primary
+            enabled -> colors?.uncheckedTrackColor ?: palette.secondary
+            checked -> colors?.disabledCheckedTrackColor ?: palette.disabledPrimary
+            else -> colors?.disabledUncheckedTrackColor ?: palette.disabledSecondary
+        },
+        animationSpec = Motion.state(),
+    )
+    val thumbOffset by animateDpAsState(
+        targetValue = if (checked) 26.dp else 4.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+    )
+    val trackShape = remember { SmoothRoundedCornerShape(50.dp) }
+
+    // The Miuix 0.4.5 switch intercepts taps even when disabled, so the child only draws.
     Box(
         modifier = modifier.inputToggleable(checked, enabled, Role.Switch, interactionSource, onCheckedChange),
         contentAlignment = Alignment.Center,
     ) {
-        MiuixSwitch(
-            checked = checked,
-            onCheckedChange = null,
-            modifier = Modifier.clearAndSetSemantics {},
-            enabled = false,
-            colors = MiuixSwitchDefaults.switchColors(
-                disabledCheckedThumbColor = if (enabled) {
-                    colors?.checkedThumbColor ?: palette.onPrimary
-                } else {
-                    colors?.disabledCheckedThumbColor ?: palette.disabledOnPrimary
-                },
-                disabledUncheckedThumbColor = if (enabled) {
-                    colors?.uncheckedThumbColor ?: palette.onSecondary
-                } else {
-                    colors?.disabledUncheckedThumbColor ?: palette.disabledOnSecondary
-                },
-                disabledCheckedTrackColor = if (enabled) {
-                    colors?.checkedTrackColor ?: palette.primary
-                } else {
-                    colors?.disabledCheckedTrackColor ?: palette.disabledPrimary
-                },
-                disabledUncheckedTrackColor = if (enabled) {
-                    colors?.uncheckedTrackColor ?: palette.secondary
-                } else {
-                    colors?.disabledUncheckedTrackColor ?: palette.disabledSecondary
-                },
-            ),
-        )
+        Box(
+            modifier = Modifier
+                .size(width = 50.dp, height = 28.5.dp)
+                .background(trackColor, trackShape),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(start = thumbOffset)
+                    .size(20.dp)
+                    .background(thumbColor, CircleShape),
+            )
+        }
     }
 }
 

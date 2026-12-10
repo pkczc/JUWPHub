@@ -34,9 +34,7 @@ android {
         versionCode = 35
         versionName = "3.5.0"
 
-        // 只发 64 位（2026-11-18）：高德 3dmap 带 arm64 19.1MB + v7a 12.8MB 两个 .so，
-        // 两个都留 release 是 22.5MB，砍掉 v7a 回到 ~15MB（§5 的体积目标）。
-        // minSdk 26 的设备绝大多数是 64 位；真要支持 32 位老机，把这条去掉即可。
+        // 只发 arm64，避免打入高德 SDK 的第二套原生库。
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -126,10 +124,7 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
         jniLibs {
-            // 高德 3dmap 的两个 .so 合计 32MB（arm64 19.1 + v7a 12.8）。AGP 默认把它们
-            // **不压缩**塞进 APK（为了安装后直接 mmap），实测 release 从 5.4MB 涨到 40.8MB。
-            // 打开 legacy 打包后 .so 走 deflate：APK 回到十几 MB，代价是安装时解压一次、
-            // 磁盘上多占一份。对分发的 APK 来说下载体积优先（2026-11-17 实测）。
+            // 压缩原生库以控制分发体积，安装时解压。解压后的 ELF 仍须支持 16 KB 页。
             useLegacyPackaging = true
         }
     }
@@ -210,12 +205,9 @@ dependencies {
     // 2026-11-17 起它退居**回退路径**：高德 SDK 拿不到底图（key 失效 / 初始化失败）时顶上。
     implementation("org.osmdroid:osmdroid-android:6.1.18")
 
-    // 高德地图 SDK（2026-11-17）：矢量底图，楼栋与 POI 名称比天地图新，任意缩放都清晰。
-    // 只取 3dmap（地图显示 + 绘制），**不引 location / search**：定位仍走系统 LocationManager
-    // （BikeLocator），也不需要 POI 搜索——省一份体积和一份隐私声明。
-    // jar 内是 `lib/<abi>/*.so`（Eclipse 老布局，AGP 会解包），arm64 19.1MB + v7a 12.8MB，
-    // 这是 release 体积的主要增量，砍 ABI 前先看 §5 的体积目标。
-    implementation("com.amap.api:3dmap:10.0.600")
+    // 高德矢量底图。Maven Central 的新版以地图、定位、搜索合包发布。
+    // 11.2.000 合包内地图和定位的 arm64 ELF 均为 16 KB 对齐。定位仍走系统 LocationManager。
+    implementation("com.amap.api:3dmap-location-search:11.2.000_loc11.2.000_sea9.8.0")
 
     testImplementation("junit:junit:4.13.2")
 }

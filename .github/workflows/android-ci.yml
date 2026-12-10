@@ -60,6 +60,10 @@ jobs:
       - name: 组装 Debug APK
         run: ./gradlew :app:assembleDebug
 
+      # 两处校验的解压模式对应 app/build.gradle.kts 的 useLegacyPackaging。
+      - name: 校验 Debug APK 的 16 KB 对齐
+        run: python3 scripts/check-apk-16k.py --extract-native-libs app/build/outputs/apk/debug/app-debug.apk
+
       - name: 上传真机测试 APK
         uses: actions/upload-artifact@v4
         with:
@@ -72,6 +76,9 @@ jobs:
       # CI 上没有 keystore.properties，build.gradle.kts 会回退 debug 签名并打一条 warning，构建照样过。
       - name: 组装 Release APK（R8 冒烟）
         run: ./gradlew :app:assembleRelease
+
+      - name: 校验 Release APK 的 16 KB 对齐
+        run: python3 scripts/check-apk-16k.py --extract-native-libs app/build/outputs/apk/release/app-release.apk
 
       # 体积护栏（2026-11-18）：高德 SDK 的两个 so 让 release 从 5.4MB 涨到 16.1MB，
       # 再悄悄涨上去（多引一个 ABI、多带一份资源）没人会注意到。上限 17MB。
