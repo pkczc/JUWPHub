@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
@@ -201,7 +201,7 @@ private fun AmountStep(
         modifier = Modifier.fillMaxWidth(),
     ) {
         if (state.busy) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp))
+            NativeCircularProgress(modifier = Modifier.size(18.dp))
         } else {
             Text("下一步")
         }
@@ -310,7 +310,7 @@ private fun BankStep(
             modifier = Modifier.weight(1f),
         ) {
             if (state.busy) {
-                CircularProgressIndicator(modifier = Modifier.size(18.dp))
+                NativeCircularProgress(modifier = Modifier.size(18.dp))
             } else {
                 Text("检查到账")
             }

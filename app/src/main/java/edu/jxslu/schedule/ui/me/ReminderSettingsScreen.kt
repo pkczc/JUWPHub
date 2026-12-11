@@ -18,7 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -123,10 +123,11 @@ fun ReminderSettingsScreen(
 
     // 通知权限状态与申请入口在「数据与权限 → 权限与存储」，本页只负责提醒开关本身
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("上课提醒") },
+                miuixTitle = "上课提醒",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

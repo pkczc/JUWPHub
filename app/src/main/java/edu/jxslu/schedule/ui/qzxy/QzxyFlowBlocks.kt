@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import androidx.compose.material3.Text
@@ -46,7 +46,7 @@ internal fun QzxyWorkingBlock(
     val onSurface = MaterialTheme.colorScheme.onSurface
     Column(Modifier.padding(top = topPadding)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            NativeCircularProgress(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = step,
@@ -55,7 +55,7 @@ internal fun QzxyWorkingBlock(
             )
         }
         if (showProgressBar) {
-            LinearProgressIndicator(
+            NativeLinearProgress(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),

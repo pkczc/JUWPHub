@@ -1,5 +1,7 @@
 package edu.jxslu.schedule.ui.score
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.http.SslError
@@ -43,9 +45,9 @@ import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -238,10 +240,11 @@ fun TranscriptScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("导出成绩单", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "导出成绩单",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -438,7 +441,10 @@ private fun ReadyContent(
                 )
             }
         }
-        Surface(tonalElevation = 3.dp) {
+        NativeSurface(
+            color = if (usesMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface,
+            tonalElevation = 3.dp,
+        ) {
             Button(
                 onClick = onExport,
                 // 一个学期都没选就置灰：按钮文案已经写着「先选学期」，能点却只弹一句提示是自相矛盾

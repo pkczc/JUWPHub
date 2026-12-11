@@ -19,12 +19,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -86,10 +86,11 @@ fun InternshipBasesScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("实习基地", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "实习基地",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -98,7 +99,7 @@ fun InternshipBasesScreen(onBack: () -> Unit) {
                 actions = {
                     JwWebActionButton("实习基地", JwUrls.INTERNSHIP_BASES_SHELL)
                     if (state is LoadState.Loading) {
-                        CircularProgressIndicator(
+                        NativeCircularProgress(
                             modifier = Modifier.padding(end = 14.dp).width(20.dp),
                             strokeWidth = 2.dp,
                         )
@@ -119,7 +120,7 @@ fun InternshipBasesScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                NativeCircularProgress()
             }
 
             is LoadState.Error -> ErrorState(

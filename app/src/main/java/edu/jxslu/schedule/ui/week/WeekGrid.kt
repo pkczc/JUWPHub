@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.week
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -203,6 +206,10 @@ internal fun WeekPage(
     val occupied = remember(cells) {
         cells.map { (day, course) -> day to course.startSection }.toSet()
     }
+    val miuix = usesMiuix
+    val highlight = if (miuix) MiuixTheme.colorScheme.primaryContainer else primary.copy(alpha = 0.14f)
+    val highlightText = if (miuix) MiuixTheme.colorScheme.onPrimaryContainer else onSurface
+    val headerShape = nativeCorner(RoundedCornerShape(7.dp), 9.dp)
     val todayVisible = isTodayWeek && todayDay in visibleDays
     // 表头日期：每周每列算一次就够（weekDate → dateOf 每次都要解析一遍开学日）。
     // 这一层会因任意 `state` 变化而重组，不缓存就是每次 7 遍 LocalDate.parse。
@@ -234,9 +241,9 @@ internal fun WeekPage(
                         .width(layout.dayWidth)
                         .height(layout.dayHeaderHeight)
                         .padding(horizontal = 1.dp)
-                        .clip(RoundedCornerShape(7.dp))
+                        .clip(headerShape)
                         .background(
-                            if (isToday) primary.copy(alpha = 0.14f) else Color.Transparent,
+                            if (isToday) highlight else Color.Transparent,
                         )
                         // 有覆盖的那天表头可点：弹「原有安排 / 借了谁的课 / 日期」详情
                         .then(
@@ -256,7 +263,7 @@ internal fun WeekPage(
                         fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
                         color = when {
                             // 今日的强调优先于覆盖态：不然放假那天看不出是今天
-                            isToday -> onSurface
+                            isToday -> highlightText
                             suspended -> onSurface.copy(alpha = 0.35f)
                             else -> onSurface.copy(alpha = 0.5f)
                         },
@@ -275,7 +282,7 @@ internal fun WeekPage(
                         overflow = TextOverflow.Clip,
                         fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal,
                         color = when {
-                            isToday -> onSurface
+                            isToday -> highlightText
                             suspended -> MaterialTheme.colorScheme.error.copy(alpha = 0.75f)
                             followed -> primary
                             else -> onSurface.copy(alpha = 0.4f)

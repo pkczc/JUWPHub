@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.today
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
@@ -30,8 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
@@ -718,7 +721,7 @@ private fun ActiveRow(
 ) {
     val haptics = rememberAppHaptics()
     val scheme = MaterialTheme.colorScheme
-    val rowShape = RoundedCornerShape(12.dp)
+    val rowShape = nativeCorner(RoundedCornerShape(12.dp), 12.dp)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(
@@ -726,7 +729,11 @@ private fun ActiveRow(
         label = "serviceRowPress",
     )
     val containerColor by animateColorAsState(
-        targetValue = if (pressed) scheme.primary.copy(alpha = 0.05f) else Color.Transparent,
+        targetValue = when {
+            !pressed -> Color.Transparent
+            usesMiuix -> MiuixTheme.colorScheme.surfaceContainer
+            else -> scheme.primary.copy(alpha = 0.05f)
+        },
         animationSpec = Motion.state(),
         label = "serviceRowContainer",
     )
@@ -824,7 +831,7 @@ private fun ActiveRow(
             trailing()
         }
         if (progress != null) {
-            LinearProgressIndicator(
+            NativeLinearProgress(
                 progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1349,7 +1356,7 @@ private fun ActionChip(
     val content: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (busy) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     modifier = Modifier.size(12.dp),
                     strokeWidth = 1.5.dp,
                     color = LocalContentColor.current,

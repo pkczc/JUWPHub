@@ -18,7 +18,7 @@ import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -105,12 +105,13 @@ fun CainiaoQueryScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 // 钉住版 insets：本页会拉起菜鸟（外部应用），口径同其余工具页
                 windowInsets = pinnedStatusBars(),
                 title = { Text("菜鸟批量查") },
+                miuixTitle = "菜鸟批量查",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

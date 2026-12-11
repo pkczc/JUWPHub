@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.campus
 
+import androidx.compose.foundation.layout.height
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
@@ -36,9 +37,10 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -200,10 +202,11 @@ fun XgFormScreen(form: XgForm, onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text(form.title) },
+                miuixTitle = form.title,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -246,9 +249,11 @@ fun XgFormScreen(form: XgForm, onBack: () -> Unit) {
                 .padding(padding),
         ) {
             if (progress in 1..99) {
-                LinearProgressIndicator(
+                NativeLinearProgress(
                     progress = { progress / 100f },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                    color = ProgressIndicatorDefaults.linearColor,
+                    trackColor = ProgressIndicatorDefaults.linearTrackColor,
                 )
             }
             // 状态条与教务导入窗口同高（单行 bodySmall，约 36dp）。卡住时多出一段

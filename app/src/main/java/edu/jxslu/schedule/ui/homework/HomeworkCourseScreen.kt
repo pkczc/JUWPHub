@@ -12,7 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -70,7 +70,7 @@ fun HomeworkCourseScreen(
     val snackbar = remember { SnackbarHostState() }
     var viewer by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
+    NativePageScaffold(
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(

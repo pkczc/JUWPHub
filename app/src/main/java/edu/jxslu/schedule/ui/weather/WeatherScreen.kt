@@ -28,10 +28,10 @@ import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import edu.jxslu.schedule.ui.style.StylePullToRefreshIndicator
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -86,7 +86,7 @@ import kotlin.math.roundToInt
  *
  * 三条已定的口径（改之前先读）：
  * 1. **首屏是骨架不是空态**（`.agents/rules/ui-common.md`）：先铺同几何的骨架、数据回来直接替换；
- * 2. **下拉刷新**：阈值与 `PullToRefreshDefaults.Indicator` **必须同值**，
+ * 2. **下拉刷新**：阈值与 `StylePullToRefreshIndicator` **必须同值**，
  *    容器吃 Scaffold 的 padding（否则指示器整条轨迹藏在顶栏后面）；
  * 3. 数据来自 Open-Meteo（CC BY 4.0），**署名不能删**。
  */
@@ -101,7 +101,7 @@ fun WeatherScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = rememberAppHaptics()
     val pullState = rememberPullToRefreshState()
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = {
@@ -180,7 +180,7 @@ fun WeatherScreen(
                         stale = state.stale,
                     )
                 }
-                PullToRefreshDefaults.Indicator(
+                StylePullToRefreshIndicator(
                     state = pullState,
                     isRefreshing = refreshHold.isRefreshing,
                     modifier = Modifier.align(Alignment.TopCenter),

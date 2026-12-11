@@ -19,17 +19,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.AlertDialog
 import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -133,10 +133,11 @@ fun WenquGrabScreen(onBack: () -> Unit) {
         if (listState.firstVisibleItemIndex > 0) listState.scrollToItem(0)
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("蹲点抢活动", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "蹲点抢活动",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -161,7 +162,7 @@ fun WenquGrabScreen(onBack: () -> Unit) {
                     )
                 }
             }
-            return@Scaffold
+            return@NativePageScaffold
         }
 
         // 过滤 + 置前后的最终列表（匹配目标的排在前面，见 UiState.visibleActivities）
@@ -169,7 +170,7 @@ fun WenquGrabScreen(onBack: () -> Unit) {
         // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
         // busy 只续命——直接接 state.refreshing 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
         val refreshHold = rememberRefreshHold(busy = state.refreshing)
-        PullToRefreshBox(
+        StylePullToRefreshBox(
             isRefreshing = refreshHold.isRefreshing,
             onRefresh = {
                 refreshHold.begin()
@@ -210,7 +211,7 @@ fun WenquGrabScreen(onBack: () -> Unit) {
                 // 一处开关两边一致；右边给条数与被藏掉的条数，别让用户猜
                 item(key = "grab-filter-row") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        FilterChip(
+                        NativeFilterChip(
                             selected = state.hideFull,
                             onClick = { vm.setHideFull(!state.hideFull) },
                             label = { Text("过滤已满") },

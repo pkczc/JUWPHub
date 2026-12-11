@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.week
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -183,12 +186,18 @@ private fun WeekChip(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val miuix = usesMiuix
+    val colors = MiuixTheme.colorScheme
+    val shape = nativeCorner(RoundedCornerShape(10.dp), 12.dp)
     val bg = when {
+        miuix && selected -> colors.primaryContainer
+        miuix && hasCourse -> colors.surfaceContainer
         selected -> scheme.primary
         hasCourse -> scheme.surfaceVariant
         else -> scheme.surface
     }
     val fg = when {
+        miuix && selected -> colors.onPrimaryContainer
         selected -> scheme.onPrimary
         hasCourse -> scheme.onSurface
         else -> scheme.onSurface.copy(alpha = 0.35f)
@@ -196,13 +205,13 @@ private fun WeekChip(
     Column(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shape)
             .background(bg)
             // 「本周」描边：翻走几周后打开面板也找得回今天在哪一周（选中态自绘 primary 底，
             // 不叠描边）
             .then(
                 if (isThisWeek && !selected) {
-                    Modifier.border(1.5.dp, scheme.primary, RoundedCornerShape(10.dp))
+                    Modifier.border(1.5.dp, scheme.primary, shape)
                 } else {
                     Modifier
                 },
@@ -351,7 +360,7 @@ private fun ImportEntryRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(nativeCorner(RoundedCornerShape(12.dp), 14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

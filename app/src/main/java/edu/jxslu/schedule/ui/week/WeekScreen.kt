@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.week
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.AnimationSpec
@@ -28,16 +31,16 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -438,7 +441,7 @@ fun WeekScreen(
         )
     }
 
-    Scaffold(
+    NativePageScaffold(
         // 底色透明（DESIGN §4.22）：背景图由 JuwApp 铺在外层 Scaffold 之下（要盖到状态栏与底栏），
         // 本页的 Surface 若不透明就会把它整块盖住。不透明底只由外层 Scaffold 提供，不会露出窗口底。
         containerColor = Color.Transparent,
@@ -967,7 +970,7 @@ private fun WeekTopBar(
     ) {
         Column(
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(nativeCorner(RoundedCornerShape(10.dp), 14.dp))
                 .clickable(
                     onClickLabel = "选择周次",
                     role = Role.Button,
@@ -1002,7 +1005,7 @@ private fun WeekTopBar(
                     Box(
                         modifier = Modifier
                             .heightIn(min = 32.dp)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(nativeCorner(RoundedCornerShape(6.dp), 8.dp))
                             .clickable(
                                 onClickLabel = "切换课表",
                                 role = Role.Button,
@@ -1046,7 +1049,7 @@ private fun WeekTopBar(
         // （老用户的位置不变）。进行中换 20dp 转圈而不是置灰（同 PageRefreshAction 口径）。
         if (checking) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     modifier = Modifier.size(20.dp),
                     strokeWidth = 2.dp,
                 )
@@ -1086,10 +1089,12 @@ private fun BackToCurrentWeekButton(
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberAppHaptics()
-    Surface(
+    val miuix = usesMiuix
+    val shape = nativeCorner(RoundedCornerShape(50), 18.dp)
+    NativeSurface(
         modifier = modifier
-            .shadow(4.dp, RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50))
+            .then(if (miuix) Modifier else Modifier.shadow(4.dp, shape))
+            .clip(shape)
             .clickable(
                 onClickLabel = "回到本周",
                 role = Role.Button,
@@ -1097,8 +1102,8 @@ private fun BackToCurrentWeekButton(
                 haptics.tap()
                 onClick()
             },
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        color = if (miuix) MiuixTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary,
+        contentColor = if (miuix) MiuixTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary,
         tonalElevation = 3.dp,
     ) {
         Row(

@@ -20,7 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
@@ -246,7 +246,7 @@ fun NoteDetailScreen(
         else -> "笔记 · 更新于 ${epochMonthDay(updated)}"
     }
 
-    Scaffold(
+    NativePageScaffold(
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
@@ -341,7 +341,7 @@ fun NoteDetailScreen(
     ) { padding ->
         if (!loaded) {
             LoadingHint("正在读取笔记", Modifier.fillMaxSize().padding(padding))
-            return@Scaffold
+            return@NativePageScaffold
         }
 
         if (editing) {

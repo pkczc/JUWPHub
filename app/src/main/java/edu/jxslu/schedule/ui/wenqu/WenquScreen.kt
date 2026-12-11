@@ -27,15 +27,17 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import edu.jxslu.schedule.ui.style.SmallFloatingActionButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.material3.SegmentedButton
+import edu.jxslu.schedule.ui.NativeSegments
+import edu.jxslu.schedule.ui.usesMiuix
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
@@ -196,10 +198,11 @@ fun WenquScreen(
     CompositionLocalProvider(
         LocalBottomBarClearance provides if (showBackToTop) BACK_TO_TOP_CLEARANCE else 0.dp,
     ) {
-        Scaffold(
+        NativePageScaffold(
             topBar = {
                 TopAppBar(
                     title = { Text("志愿服务", style = MaterialTheme.typography.titleMedium) },
+                    miuixTitle = "志愿服务",
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -237,14 +240,14 @@ fun WenquScreen(
                     LoginContent(state = state, vm = vm)
                     FooterDisclaimer(WENQU_FOOTER)
                 }
-                return@Scaffold
+                return@NativePageScaffold
             }
 
             val visible = state.visibleActivities
             // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
             // busy 只续命——直接接 state.refreshing 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
             val refreshHold = rememberRefreshHold(busy = state.refreshing)
-            PullToRefreshBox(
+            StylePullToRefreshBox(
                 // 首屏取数不走下拉指示器（列表区自己给「正在读取活动」），只有刷新时才转
                 isRefreshing = refreshHold.isRefreshing,
                 onRefresh = {
@@ -583,12 +586,12 @@ private fun LoginContent(state: WenquViewModel.UiState, vm: WenquViewModel) {
         )
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
+            NativeFilterChip(
                 selected = tab == 0,
                 onClick = { tab = 0 },
                 label = { Text("手机号登录") },
             )
-            FilterChip(
+            NativeFilterChip(
                 selected = tab == 1,
                 onClick = { tab = 1 },
                 label = { Text("首次使用 / 忘记密码") },
@@ -788,19 +791,28 @@ private fun HoursRow(state: WenquViewModel.UiState, onOpenRecords: () -> Unit) {
 @Composable
 private fun StatusSegmented(status: Int?, onSelect: (Int?) -> Unit) {
     val options = remember { listOf(null, 1, 2, 3) }
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, value ->
-            SegmentedButton(
-                selected = status == value,
-                onClick = { onSelect(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                label = {
-                    Text(
-                        text = if (value == null) "全部" else WenquRules.statusLabel(value),
-                        maxLines = 1,
-                    )
-                },
-            )
+    if (usesMiuix) {
+        NativeSegments(
+            labels = options.map { value -> if (value == null) "全部" else WenquRules.statusLabel(value) },
+            selectedIndex = options.indexOf(status),
+            onSelect = { onSelect(options[it]) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, value ->
+                SegmentedButton(
+                    selected = status == value,
+                    onClick = { onSelect(value) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    label = {
+                        Text(
+                            text = if (value == null) "全部" else WenquRules.statusLabel(value),
+                            maxLines = 1,
+                        )
+                    },
+                )
+            }
         }
     }
 }

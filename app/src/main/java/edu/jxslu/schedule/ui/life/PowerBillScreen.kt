@@ -20,15 +20,13 @@ import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import edu.jxslu.schedule.ui.NativePageScaffold
+import edu.jxslu.schedule.ui.NativeSegments
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -128,12 +126,13 @@ fun PowerBillScreen(
 
     val months = remember(state.monthKeys) { state.monthKeys.toYearMonths() }
 
-    Scaffold(
+    NativePageScaffold(
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text("缴费账单") },
+                miuixTitle = "缴费账单",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "返回")
@@ -149,31 +148,21 @@ fun PowerBillScreen(
         ) {
             // 两个分页：用电统计（本机读数差分）与充值账单（平台流水）——数据源完全不同，
             // 所以分页而不是同一条列表里换口径。用电统计在第一页、进页默认显示（2026-09-26）
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-            ) {
-                listOf("用电统计", "充值账单").forEachIndexed { index, label ->
-                    SegmentedButton(
-                        selected = showUsage == (index == 0),
-                        onClick = {
-                            haptics.tap()
-                            showUsage = index == 0
-                        },
-                        // 不显示选中对勾：选中段自带填充色（与设置页分段控件同口径）
-                        icon = {},
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                        modifier = Modifier.height(36.dp),
-                    )
-                }
-            }
+            NativeSegments(
+                labels = listOf("用电统计", "充值账单"),
+                selectedIndex = if (showUsage) 0 else 1,
+                onSelect = { index ->
+                    haptics.tap()
+                    showUsage = index == 0
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                compact = true,
+            )
 
             // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
             // busy 只续命——直接接 loading 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
             val refreshHold = rememberRefreshHold(busy = state.loading && state.loaded)
-            PullToRefreshBox(
+            StylePullToRefreshBox(
                 // 首屏加载不用下拉指示器（列表还在「正在读取」态），只有刷新时才转
                 isRefreshing = refreshHold.isRefreshing,
                 onRefresh = {

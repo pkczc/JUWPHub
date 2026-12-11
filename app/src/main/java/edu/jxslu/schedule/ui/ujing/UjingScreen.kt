@@ -32,12 +32,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.AlertDialog
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
@@ -537,7 +538,7 @@ private fun MetricsSection(state: UjingUiState, onRefresh: () -> Unit) {
             // 忙碌时固定 48dp 占位（只换内容不缩宽），与快趣账号页的刷新口同一写法
             if (state.boardRefreshing) {
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    NativeCircularProgress(Modifier.size(18.dp), strokeWidth = 2.dp)
                 }
             } else {
                 IconButton(onClick = onRefresh) {
@@ -966,7 +967,7 @@ private fun ScanSection(
             ) {
                 when (phase) {
                     ScanPhase.Parsing -> {
-                        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        NativeCircularProgress(Modifier.size(14.dp), strokeWidth = 2.dp)
                         Text(
                             "正在识别设备…",
                             style = MaterialTheme.typography.bodySmall,
@@ -1188,10 +1189,11 @@ private fun OrderHero(
                 animationSpec = tween(durationMillis = 400, easing = LinearOutSlowInEasing),
                 label = "ujingWashProgress",
             )
-            LinearProgressIndicator(
+            NativeLinearProgress(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+                color = ProgressIndicatorDefaults.linearColor,
             )
         }
         // 支付窗口提示：只有未支付订单有，付完就消失。走 AnimatedVisibility 让这段高度
@@ -1229,7 +1231,7 @@ private fun OrderHero(
                 modifier = primaryModifier,
             ) {
                 if (busy) {
-                    CircularProgressIndicator(
+                    NativeCircularProgress(
                         Modifier.size(14.dp),
                         strokeWidth = 2.dp,
                         color = LocalContentColor.current,
@@ -1245,7 +1247,7 @@ private fun OrderHero(
                 modifier = primaryModifier,
             ) {
                 if (busy) {
-                    CircularProgressIndicator(
+                    NativeCircularProgress(
                         Modifier.size(14.dp),
                         strokeWidth = 2.dp,
                         color = LocalContentColor.current,
@@ -1393,7 +1395,7 @@ private fun HousePickerSheet(state: UjingUiState, viewModel: UjingViewModel) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                NativeCircularProgress(Modifier.size(18.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(10.dp))
                 Text("正在获取附近洗衣房…")
             }

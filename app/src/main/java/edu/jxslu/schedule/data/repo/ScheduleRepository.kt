@@ -50,6 +50,8 @@ import edu.jxslu.schedule.domain.ShortcutItem
 import edu.jxslu.schedule.domain.ShortcutSettings
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
+import edu.jxslu.schedule.domain.MiuixColorStyle
+import edu.jxslu.schedule.domain.MiuixKeyColor
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.TimeSlot
 import edu.jxslu.schedule.domain.Timetable
@@ -279,7 +281,10 @@ class ScheduleRepository(
         baseDisplayPrefs,
         prefs.themePalette,
         prefs.uiStyle,
-    ) { base, palette, style -> base.copy(themePalette = palette, uiStyle = style) }
+        prefs.miuixAppearance,
+    ) { base, palette, style, miuix ->
+        base.copy(themePalette = palette, uiStyle = style, miuixAppearance = miuix)
+    }
         .distinctUntilChanged()
         .shareIn(scope = Graph.appScope, started = SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -453,6 +458,14 @@ class ScheduleRepository(
     suspend fun setThemeMode(value: ThemeMode) = prefs.setThemeMode(value)
 
     suspend fun setUiStyle(value: UiStyle) = prefs.setUiStyle(value)
+
+    suspend fun setMiuixMonet(value: Boolean) = prefs.setMiuixMonet(value)
+    suspend fun setMiuixPageScale(percent: Int) = prefs.setMiuixPageScale(percent)
+    suspend fun setMiuixBlur(value: Boolean) = prefs.setMiuixBlur(value)
+    suspend fun setMiuixGlass(value: Boolean) = prefs.setMiuixGlass(value)
+    suspend fun setMiuixKeyColor(value: MiuixKeyColor) = prefs.setMiuixKeyColor(value)
+    suspend fun setMiuixColorStyle(value: MiuixColorStyle) = prefs.setMiuixColorStyle(value)
+    suspend fun setMiuixPureBlack(value: Boolean) = prefs.setMiuixPureBlack(value)
 
     /** 动态取色开关（全局，默认开）。 */
     suspend fun setDynamicColor(value: Boolean) = prefs.setDynamicColor(value)

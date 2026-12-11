@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.week
 
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -159,13 +162,15 @@ internal fun DisplaySettingsOverlay(
         }
     }
 
+    val miuix = usesMiuix
+    val colors = MiuixTheme.colorScheme
     Box(Modifier.fillMaxSize()) {
         // 遮罩：点它就关。用无波纹 clickable，避免整屏按下时出现大面积涟漪。
         // 返回手势进行中跟着面板一起淡出（读的是同一份位移，不额外开动画）。
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.32f))
+                .background(if (miuix) colors.windowDimming else Color.Black.copy(alpha = 0.32f))
                 .graphicsLayer {
                     alpha = 1f - (backOffsetPx.value / panelHeightPx).coerceIn(0f, 1f)
                 }
@@ -198,7 +203,11 @@ internal fun DisplaySettingsOverlay(
                     .panelHeight(panelHeightPx)
                     // 返回手势的位移：layer 里读 state，只失效图层、不进重组
                     .graphicsLayer { translationY = backOffsetPx.value },
-                shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                shape = if (miuix) {
+                    SmoothRoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
+                } else {
+                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {

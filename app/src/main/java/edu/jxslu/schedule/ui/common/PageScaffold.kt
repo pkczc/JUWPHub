@@ -19,16 +19,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -122,7 +122,7 @@ fun RowScope.PageRefreshAction(
                 .align(Alignment.CenterVertically),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator(
+            NativeCircularProgress(
                 modifier = Modifier.size(20.dp),
                 strokeWidth = 2.dp,
             )
@@ -183,7 +183,7 @@ fun PageScaffold(
     spacing: Dp = PageDefaults.CardSpacing,
     content: LazyListScope.() -> Unit,
 ) {
-    Scaffold(
+    NativePageScaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
@@ -277,7 +277,7 @@ fun PageScaffoldColumn(
     onRefresh: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Scaffold(
+    NativePageScaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
@@ -313,7 +313,7 @@ fun PageScaffoldColumn(
             // 指示器驻留走 RefreshHold（2026-11-05）：调用方给的 [refreshing] 是各自的
             // loading 标志，直接接 M3 会漏出「点亮 → 收 → 再点亮」的抽搐（根因见 RefreshHoldGate）。
             val refreshHold = rememberRefreshHold(busy = refreshing)
-            PullToRefreshBox(
+            StylePullToRefreshBox(
                 isRefreshing = refreshHold.isRefreshing,
                 onRefresh = {
                     refreshHold.begin()

@@ -1,5 +1,10 @@
 package edu.jxslu.schedule.ui.timetable
 
+import androidx.compose.ui.graphics.compositeOver
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +36,7 @@ import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -249,10 +254,11 @@ fun TimetableManageScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("课表管理") },
+                miuixTitle = "课表管理",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -373,9 +379,10 @@ fun TimetableManageScreen(
 private fun TimetableArchiveRow(progress: ArchiveProgress?, onArchive: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = nativeCorner(RoundedCornerShape(14.dp), MiuixCardDefaults.CornerRadius),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            containerColor = if (usesMiuix) MiuixTheme.colorScheme.surface
+                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -424,12 +431,14 @@ private fun TimetableCard(
     var menuOpen by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = nativeCorner(RoundedCornerShape(14.dp), MiuixCardDefaults.CornerRadius),
         colors = CardDefaults.cardColors(
-            containerColor = if (isCurrent) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            containerColor = when {
+                usesMiuix && isCurrent -> MiuixTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                    .compositeOver(MiuixTheme.colorScheme.surface)
+                usesMiuix -> MiuixTheme.colorScheme.surface
+                isCurrent -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
             },
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -560,7 +569,7 @@ private fun Badge(text: String, color: androidx.compose.ui.graphics.Color) {
         style = MaterialTheme.typography.labelSmall,
         color = color,
         modifier = Modifier
-            .background(color = color.copy(alpha = 0.12f), shape = MaterialTheme.shapes.small)
+            .background(color = color.copy(alpha = 0.12f), shape = nativeCorner(MaterialTheme.shapes.small, 6.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

@@ -5,7 +5,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -25,6 +24,7 @@ import androidx.compose.material3.Checkbox as MaterialCheckbox
 import androidx.compose.material3.CheckboxColors
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField as MaterialOutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -83,7 +83,11 @@ fun OutlinedTextField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     readOnly: Boolean = false,
-    textStyle: TextStyle = LocalTextStyle.current,
+    textStyle: TextStyle = if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixTheme.textStyles.main.copy(color = Color.Unspecified)
+    } else {
+        LocalTextStyle.current
+    },
     label: @Composable (() -> Unit)? = null,
     placeholder: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
@@ -142,27 +146,31 @@ fun OutlinedTextField(
         val inputColor = textStyle.color.takeOrElse {
             if (enabled) palette.onSurface else palette.disabledOnSurface
         }
-        MiuixTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier
-                .semantics(mergeDescendants = labelText != null) {}
-                .defaultMinSize(OutlinedTextFieldDefaults.MinWidth, OutlinedTextFieldDefaults.MinHeight),
-            label = labelText ?: placeholderText.orEmpty(),
-            useLabelAsPlaceholder = placeholderText != null,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle.copy(color = inputColor),
-            keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            singleLine = singleLine,
-            maxLines = maxLines,
-            minLines = minLines,
-            visualTransformation = visualTransformation,
-            interactionSource = interactionSource,
-        )
+        val labelColor = if (enabled) palette.onSecondaryContainer else palette.disabledOnSurface
+        CompositionLocalProvider(LocalContentColor provides labelColor) {
+            MiuixTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = modifier
+                    .semantics(mergeDescendants = labelText != null) {}
+                    .defaultMinSize(OutlinedTextFieldDefaults.MinWidth, OutlinedTextFieldDefaults.MinHeight),
+                label = labelText ?: placeholderText.orEmpty(),
+                labelColor = labelColor,
+                useLabelAsPlaceholder = placeholderText != null,
+                enabled = enabled,
+                readOnly = readOnly,
+                textStyle = textStyle.copy(color = inputColor),
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                leadingIcon = leadingIcon,
+                trailingIcon = trailingIcon,
+                singleLine = singleLine,
+                maxLines = maxLines,
+                minLines = minLines,
+                visualTransformation = visualTransformation,
+                interactionSource = interactionSource,
+            )
+        }
         return
     }
 
@@ -315,7 +323,7 @@ fun Switch(
     )
     val trackShape = remember { SmoothRoundedCornerShape(50.dp) }
 
-    // The Miuix 0.4.5 switch intercepts taps even when disabled, so the child only draws.
+    // Miuix 0.4.5 installs its own toggle handler even for a display-only switch.
     Box(
         modifier = modifier.inputToggleable(checked, enabled, Role.Switch, interactionSource, onCheckedChange),
         contentAlignment = Alignment.Center,
@@ -397,7 +405,7 @@ private fun Modifier.inputToggleable(
         enabled = enabled,
         role = role,
         interactionSource = interactionSource,
-        indication = LocalIndication.current,
+        indication = miuixIndication(),
         onValueChange = onCheckedChange,
     )
 }
@@ -429,7 +437,7 @@ fun RadioButton(
             enabled = enabled,
             role = Role.RadioButton,
             interactionSource = interactionSource,
-            indication = LocalIndication.current,
+            indication = miuixIndication(),
             onClick = onClick,
         )
     }

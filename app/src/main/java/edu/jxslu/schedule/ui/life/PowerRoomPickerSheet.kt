@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
@@ -143,7 +143,7 @@ fun PowerRoomPickerSheet(
                     )
                     if (state.busy) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            NativeCircularProgress(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "加载中…",
@@ -300,7 +300,7 @@ private fun RoomPreview(
             modifier = Modifier.fillMaxWidth().height(48.dp),
         ) {
             if (binding) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onPrimary,

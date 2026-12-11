@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.homework
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -27,15 +30,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.AlertDialog
 import edu.jxslu.schedule.ui.style.Checkbox
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import edu.jxslu.schedule.ui.style.StyleDatePickerDialog
 import edu.jxslu.schedule.ui.style.DropdownMenu
 import edu.jxslu.schedule.ui.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
@@ -341,7 +343,7 @@ fun HomeworkDetailScreen(
         onNotice = showNotice,
     )
 
-    Scaffold(
+    NativePageScaffold(
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
@@ -448,7 +450,7 @@ fun HomeworkDetailScreen(
     ) { padding ->
         if (!loaded) {
             LoadingHint("正在读取作业", Modifier.fillMaxSize().padding(padding))
-            return@Scaffold
+            return@NativePageScaffold
         }
 
         if (editing) {
@@ -524,7 +526,8 @@ fun HomeworkDetailScreen(
             initialSelectedDateMillis = (dueDate ?: LocalDate.now())
                 .atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli(),
         )
-        DatePickerDialog(
+        StyleDatePickerDialog(
+            state = state,
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
                 TextButton(
@@ -545,9 +548,7 @@ fun HomeworkDetailScreen(
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) { Text("取消") }
             },
-        ) {
-            DatePicker(state = state)
-        }
+        )
     }
 
     if (showDelete) {
@@ -728,6 +729,9 @@ private fun DueChipButton(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val miuix = usesMiuix
+    val shape = nativeCorner(RoundedCornerShape(50), 9.dp)
+    val palette = MaterialTheme.colorScheme
     Text(
         text = label,
         style = MaterialTheme.typography.labelMedium,
@@ -738,14 +742,18 @@ private fun DueChipButton(
         },
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                when {
+                    selected -> palette.primaryContainer
+                    miuix -> MiuixTheme.colorScheme.surfaceContainer
+                    else -> palette.surface
+                },
             )
             .border(
                 width = 1.dp,
-                color = if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant,
-                shape = RoundedCornerShape(50),
+                color = if (selected || miuix) Color.Transparent else palette.outlineVariant,
+                shape = shape,
             )
             .clickable { onClick() }
             .padding(horizontal = 10.dp, vertical = 6.dp),

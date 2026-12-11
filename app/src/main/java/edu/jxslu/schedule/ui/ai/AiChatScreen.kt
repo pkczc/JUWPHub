@@ -1,5 +1,7 @@
 package edu.jxslu.schedule.ui.ai
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,9 +35,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -179,10 +181,11 @@ fun AiChatScreen(
     var barHeightPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("AI 调课", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "AI 调课",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -444,7 +447,11 @@ private fun AiBottomBar(
     onAction: (AiBarAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp) {
+    NativeSurface(
+        modifier = modifier,
+        color = if (usesMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface,
+        tonalElevation = 3.dp,
+    ) {
         Row(
             Modifier
                 .fillMaxWidth()

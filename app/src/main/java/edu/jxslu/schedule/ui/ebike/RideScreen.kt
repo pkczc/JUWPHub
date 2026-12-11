@@ -30,7 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
@@ -844,13 +844,14 @@ fun RideScreen(
     var liveBlockDp by remember { mutableStateOf(BLOCK_HEIGHT_FALLBACK_DP) }
     val barKey = rideBarKey(phase, caps, kvcxLoggedIn, pickedCar, hasCode)
 
-    Scaffold(
+    NativePageScaffold(
         // 页面自己吃掉窗口底：动作条底色要一直铺到屏幕底边
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text("快趣出行") },
+                miuixTitle = "快趣出行",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "返回")

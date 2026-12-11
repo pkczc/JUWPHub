@@ -13,9 +13,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import edu.jxslu.schedule.ui.NativeSegments
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -166,19 +164,13 @@ private fun UsageSummaryCard(
         }
 
         Spacer(Modifier.height(12.dp))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            PowerUsageRange.entries.forEachIndexed { index, item ->
-                SegmentedButton(
-                    selected = item == range,
-                    onClick = { onSelectRange(item) },
-                    // 不显示选中对勾：选中段自带填充色（与设置页分段控件同口径）
-                    icon = {},
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = PowerUsageRange.entries.size),
-                    label = { Text(rangeLabel(item), style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.height(36.dp),
-                )
-            }
-        }
+        NativeSegments(
+            labels = PowerUsageRange.entries.map(::rangeLabel),
+            selectedIndex = PowerUsageRange.entries.indexOf(range),
+            onSelect = { onSelectRange(PowerUsageRange.entries[it]) },
+            modifier = Modifier.fillMaxWidth(),
+            compact = true,
+        )
 
         if (summary != null && summary.readingCount >= 2) {
             Spacer(Modifier.height(12.dp))

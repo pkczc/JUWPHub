@@ -1,5 +1,10 @@
 package edu.jxslu.schedule.ui.today
 
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import androidx.compose.ui.graphics.compositeOver
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import android.app.Activity
 import androidx.compose.animation.AnimatedContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -37,10 +42,10 @@ import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 // M3 1.3.0 的下拉刷新不在 material3 根包，而在 pulltorefresh 子包
-import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
+import edu.jxslu.schedule.ui.style.StylePullToRefreshIndicator
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -579,7 +584,7 @@ fun TodayScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         // 顶部 inset 由外层消费（防顶栏双倍空白）；底部导航栏 inset 已由外层底栏
         // 高度提供，内层 contentWindowInsets 归零防底部双倍空白。
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -661,7 +666,7 @@ fun TodayScreen(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier
-                                            .clip(RoundedCornerShape(6.dp))
+                                            .clip(nativeCorner(RoundedCornerShape(6.dp), 8.dp))
                                             .clickable {
                                                 quickHaptics.tap()
                                                 when (line.kind) {
@@ -842,7 +847,7 @@ fun TodayScreen(
                     onEndFreeRide = { pendingEndFreeRide = true },
                 )
             }
-            PullToRefreshDefaults.Indicator(
+            StylePullToRefreshIndicator(
                 state = pullRefreshState,
                 isRefreshing = refreshHold.isRefreshing,
                 modifier = Modifier.align(Alignment.TopCenter),
@@ -1357,11 +1362,17 @@ private fun TodayCourseCard(
     val onSurface = MaterialTheme.colorScheme.onSurface
     val primary = MaterialTheme.colorScheme.primary
     val accent = courseColor(course.colorIndex)
+    val miuix = usesMiuix
+    val pageColors = MiuixTheme.colorScheme
+    val cardShape = nativeCorner(AppCardDefaults.Shape, MiuixCardDefaults.CornerRadius)
     val focused = ongoing || isNext
     val haptics = rememberAppHaptics()
 
     val background by animateColorAsState(
         targetValue = when {
+            miuix && focused -> pageColors.primaryContainer
+            miuix && done -> pageColors.surfaceContainer
+            miuix -> accent.copy(alpha = 0.16f).compositeOver(pageColors.surface)
             focused -> primary.copy(alpha = 0.08f)
             done -> onSurface.copy(alpha = 0.04f)
             else -> accent.copy(alpha = 0.16f)
@@ -1405,7 +1416,7 @@ private fun TodayCourseCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(AppCardDefaults.Shape)
+            .clip(cardShape)
             .background(background)
             // 左缘主色竖条用绘制而不是子节点：无界高度下 fillMaxHeight 是 no-op，
             // 而 IntrinsicSize.Min 与 AnimatedVisibility 的固有尺寸测量不兼容，故画出来。
@@ -1712,7 +1723,7 @@ private fun TomorrowBlock(
  * 而 `PullToRefreshModifierNode` 里计入拖动的只有实际位移的一半
  * （`adjustedDistancePulled = distancePulled * DragMultiplier`，`DragMultiplier = 0.5f`），
  * 也就是真拖 160dp 才触发。今日页顶部可拖空间比消费流水页的列表短，收到 56dp（真拖 112dp）。
- * modifier 的 threshold 与 `PullToRefreshDefaults.Indicator` 的 threshold **必须同值**：
+ * modifier 的 threshold 与 `StylePullToRefreshIndicator` 的 threshold **必须同值**：
  * 前者决定松手触发点，后者决定图标滑出的落位，写岔了会出现「图标到位了却没刷新」。
  */
 private val TodayPullRefreshThreshold = 56.dp

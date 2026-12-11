@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -78,7 +78,7 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    Scaffold(
+    NativePageScaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
@@ -91,12 +91,13 @@ fun SettingsScreen(
                     }
                 },
                 title = { Text(stringResource(R.string.settings_title)) },
+                miuixTitle = stringResource(R.string.settings_title),
             )
         },
     ) { padding ->
         if (state.loading) {
             LoadingHint("正在读取设置", modifier = Modifier.fillMaxSize())
-            return@Scaffold
+            return@NativePageScaffold
         }
         Column(
             modifier = Modifier

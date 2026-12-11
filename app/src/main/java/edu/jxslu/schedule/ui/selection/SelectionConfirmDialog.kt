@@ -1,11 +1,14 @@
 package edu.jxslu.schedule.ui.selection
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -58,9 +61,10 @@ fun SelectionConfirmDialog(
             fontWeight = FontWeight.SemiBold,
         )
         // 高亮块：开设校区 + 冲突状态（退课场景换成「当前已选」标记）
-        Surface(
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
-            shape = MaterialTheme.shapes.medium,
+        NativeSurface(
+            color = if (usesMiuix) MiuixTheme.colorScheme.surfaceContainer
+                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            shape = nativeCorner(MaterialTheme.shapes.medium, 12.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 10.dp),

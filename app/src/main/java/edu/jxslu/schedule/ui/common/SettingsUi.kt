@@ -15,16 +15,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
@@ -34,19 +30,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.ui.NativeSegments
 import edu.jxslu.schedule.ui.style.Card
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.domain.UiStyle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
-import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.extra.SuperArrow
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 /**
  * 设置行统一网格：开关行 / 跳转行 / 纯展示行**等高**（DESIGN §3.3）。
@@ -87,16 +85,38 @@ fun SettingsSection(
     titleTag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val containerColor = if (LocalUiStyle.current == UiStyle.Miuix) {
-        MiuixTheme.colorScheme.surface
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        Column(modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SmallTitle(title, insideMargin = PaddingValues(0.dp))
+                if (titleTag != null) {
+                    SettingsTag(titleTag, Modifier.weight(1f, fill = false).padding(start = 6.dp))
+                }
+            }
+            if (subtitle != null) {
+                MiuixText(
+                    text = subtitle,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onBackgroundVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                )
+            }
+            MiuixCard(
+                modifier = Modifier.fillMaxWidth(),
+                insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                content = content,
+            )
+        }
+        return
     }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
-            containerColor = containerColor,
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     ) {
@@ -124,6 +144,15 @@ fun SettingsSection(
  */
 @Composable
 fun SettingsNote(text: String, modifier: Modifier = Modifier) {
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixText(
+            text = text,
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            modifier = modifier.padding(top = 2.dp, bottom = SettingsRowVerticalPadding),
+        )
+        return
+    }
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
@@ -139,6 +168,18 @@ fun SettingsNote(text: String, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun TaggedTitle(title: String, tag: String?) {
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MiuixText(
+                text = title,
+                style = MiuixTheme.textStyles.headline1,
+                color = MiuixTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (tag != null) SettingsTag(tag, Modifier.padding(start = 6.dp))
+        }
+        return
+    }
     if (tag == null) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
     } else {
@@ -147,6 +188,24 @@ private fun TaggedTitle(title: String, tag: String?) {
             Spacer(Modifier.width(6.dp))
             SettingsTag(tag)
         }
+    }
+}
+
+@Composable
+private fun SettingRowSubtitle(text: String) {
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixText(
+            text,
+            style = MiuixTheme.textStyles.body2,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+        )
+    } else {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
 }
 
@@ -171,20 +230,57 @@ fun SettingItem(
     titleTag: String? = null,
 ) {
     val haptics = rememberAppHaptics()
-    if (LocalUiStyle.current == UiStyle.Miuix && onClick != null && showArrow && trailing == null && titleTag == null) {
-        SuperArrow(
-            title = title,
-            summary = subtitle.ifBlank { null },
-            leftAction = if (icon == null) null else { { SettingsIconBadge(icon) } },
-            rightText = value,
-            modifier = modifier.fillMaxWidth().heightIn(min = SettingsRowMinHeight),
-            insideMargin = PaddingValues(vertical = SettingsRowVerticalPadding),
-            onClick = {
+    if (LocalUiStyle.current == UiStyle.Miuix && titleTag == null) {
+        val action = onClick?.let { click ->
+            {
                 haptics.tap()
-                onClick()
-            },
-            enabled = enabled,
-        )
+                click()
+            }
+        }
+        val leftAction = settingsLeadingIcon(icon, enabled)
+        val padding = PaddingValues(vertical = SettingsRowVerticalPadding)
+        if (showArrow && trailing == null && action != null) {
+            SuperArrow(
+                title = title,
+                summary = subtitle.ifBlank { null },
+                leftAction = leftAction,
+                rightText = value,
+                modifier = modifier,
+                insideMargin = padding,
+                onClick = action,
+                enabled = enabled,
+            )
+        } else {
+            BasicComponent(
+                title = title,
+                summary = subtitle.ifBlank { null },
+                leftAction = leftAction,
+                rightActions = {
+                    val colors = MiuixTheme.colorScheme
+                    val color = if (enabled) colors.onSurfaceVariantActions else colors.disabledOnSecondaryVariant
+                    if (value != null) {
+                        MiuixText(
+                            text = value,
+                            modifier = Modifier.widthIn(max = 130.dp),
+                            style = MiuixTheme.textStyles.body2,
+                            color = color,
+                            textAlign = TextAlign.End,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
+                        )
+                    }
+                    if (trailing != null) {
+                        Box(Modifier.alpha(if (enabled) 1f else 0.45f)) { trailing() }
+                    } else if (showArrow) {
+                        Icon(HugeIcons.ArrowRight01, null, Modifier.size(18.dp), tint = color)
+                    }
+                },
+                modifier = modifier,
+                insideMargin = padding,
+                onClick = action,
+                enabled = enabled,
+            )
+        }
         return
     }
     Row(
@@ -211,12 +307,7 @@ fun SettingItem(
         }
         Column(Modifier.weight(1f)) {
             TaggedTitle(title = title, tag = titleTag)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                modifier = Modifier.padding(top = 2.dp),
-            )
+            SettingRowSubtitle(subtitle)
         }
         if (value != null) {
             Text(
@@ -234,6 +325,18 @@ fun SettingItem(
                 modifier = Modifier.size(18.dp),
             )
         }
+    }
+}
+
+private fun settingsLeadingIcon(icon: ImageVector?, enabled: Boolean = true): (@Composable () -> Unit)? {
+    if (icon == null) return null
+    return {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
+            modifier = Modifier.padding(end = 14.dp).size(22.dp),
+        )
     }
 }
 
@@ -280,6 +383,24 @@ fun SettingSwitchRow(
     titleTag: String? = null,
 ) {
     val haptics = rememberAppHaptics()
+    val toggle: (Boolean) -> Unit = {
+        haptics.toggle()
+        onCheckedChange(it)
+    }
+    if (LocalUiStyle.current == UiStyle.Miuix && titleTag == null) {
+        BasicComponent(
+            title = title,
+            summary = subtitle,
+            leftAction = settingsLeadingIcon(icon),
+            modifier = modifier,
+            insideMargin = PaddingValues(vertical = SettingsRowVerticalPadding),
+            // SuperSwitch toggles from the whole row. Keep the switch as the only action.
+            rightActions = {
+                Switch(checked = checked, onCheckedChange = toggle)
+            },
+        )
+        return
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -294,20 +415,12 @@ fun SettingSwitchRow(
         Column(Modifier.weight(1f)) {
             TaggedTitle(title = title, tag = titleTag)
             if (subtitle != null) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+                SettingRowSubtitle(subtitle)
             }
         }
         Switch(
             checked = checked,
-            onCheckedChange = {
-                haptics.toggle()
-                onCheckedChange(it)
-            },
+            onCheckedChange = toggle,
         )
     }
 }
@@ -346,60 +459,19 @@ fun SettingChoiceRow(
             Column(Modifier.weight(1f)) {
                 TaggedTitle(title = title, tag = titleTag)
                 if (subtitle != null) {
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
+                    SettingRowSubtitle(subtitle)
                 }
             }
         }
         val controlsModifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = SettingsRowVerticalPadding)
-        if (LocalUiStyle.current == UiStyle.Miuix) {
-            val colors = MiuixTheme.colorScheme
-            val shape = SmoothRoundedCornerShape(12.dp)
-            Row(controlsModifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                options.forEachIndexed { index, label ->
-                    val selected = index == selectedIndex
-                    MiuixSurface(
-                        modifier = Modifier.weight(1f).clip(shape).selectable(
-                            selected = selected,
-                            role = Role.RadioButton,
-                            onClick = { onSelect(index) },
-                        ),
-                        color = if (selected) colors.primary else colors.secondaryVariant,
-                        shape = shape,
-                    ) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            MiuixText(
-                                text = label,
-                                color = if (selected) colors.onPrimary else colors.onSecondaryVariant,
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
-                    }
-                }
-            }
-        } else {
-            SingleChoiceSegmentedButtonRow(controlsModifier) {
-                options.forEachIndexed { index, label ->
-                    SegmentedButton(
-                        selected = index == selectedIndex,
-                        onClick = { onSelect(index) },
-                        // 不显示选中对勾：选中段自带填充色，图标徒增视觉噪音
-                        icon = {},
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                        modifier = Modifier.height(36.dp),
-                    )
-                }
-            }
-        }
+        NativeSegments(
+            labels = options,
+            selectedIndex = selectedIndex,
+            onSelect = onSelect,
+            modifier = controlsModifier,
+            compact = true,
+            miuixMinHeight = SettingsRowContentMinHeight,
+        )
     }
 }
 

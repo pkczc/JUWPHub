@@ -5,6 +5,7 @@ import edu.jxslu.schedule.domain.BgScale
 import edu.jxslu.schedule.domain.CourseFilter
 import edu.jxslu.schedule.domain.EbikeQr
 import edu.jxslu.schedule.domain.EbikeUseMode
+import edu.jxslu.schedule.domain.MiuixAppearance
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
 import edu.jxslu.schedule.domain.ThemePalette
@@ -181,6 +182,7 @@ data class DisplayPrefs(
     val campusCardEnabled: Boolean = false,
     /** 全局界面风格，独立于深浅模式和主题配色。 */
     val uiStyle: UiStyle = UiStyle.Material3,
+    val miuixAppearance: MiuixAppearance = MiuixAppearance(),
 )
 
 // 调课自动检测的 DetectSettings / DetectDefaults 与相关键、方法已随功能移除

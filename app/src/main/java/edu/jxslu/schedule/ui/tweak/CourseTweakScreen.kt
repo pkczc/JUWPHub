@@ -22,14 +22,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
 import edu.jxslu.schedule.ui.style.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
+import edu.jxslu.schedule.ui.style.StyleDatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -119,10 +118,11 @@ fun CourseTweakScreen(
         if (state.mode.destructive) confirmOpen = true else viewModel.execute()
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("调课") },
+                miuixTitle = "调课",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -172,7 +172,7 @@ fun CourseTweakScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TweakMode.entries.forEach { mode ->
-                        FilterChip(
+                        NativeFilterChip(
                             selected = state.mode == mode,
                             onClick = {
                                 haptics.toggle()
@@ -442,7 +442,8 @@ private fun DatePickDialog(
     val dateState = rememberDatePickerState(
         initialSelectedDateMillis = initial.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
     )
-    DatePickerDialog(
+    StyleDatePickerDialog(
+        state = dateState,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(
@@ -456,7 +457,5 @@ private fun DatePickDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("取消") }
         },
-    ) {
-        DatePicker(state = dateState)
-    }
+    )
 }

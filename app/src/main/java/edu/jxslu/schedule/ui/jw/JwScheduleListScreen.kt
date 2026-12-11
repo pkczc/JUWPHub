@@ -25,7 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -137,11 +137,12 @@ fun JwScheduleListScreen(kind: CourseKind, onBack: () -> Unit) {
     }
     val pagerScope = rememberCoroutineScope()
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                miuixTitle = title,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "返回")

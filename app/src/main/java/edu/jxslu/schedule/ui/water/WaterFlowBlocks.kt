@@ -8,9 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,7 +74,7 @@ internal fun WaterIdleBlock(
 @Composable
 internal fun WaterPreCheckingBlock(step: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+        NativeCircularProgress(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(10.dp))
         Text(
             step,
@@ -109,11 +110,13 @@ internal fun WaterWorkingBlock(
             )
         }
         Spacer(Modifier.height(progressTopPadding))
-        LinearProgressIndicator(
+        NativeLinearProgress(
             progress = {
                 (elapsedSeconds.toFloat() / WaterViewModel.AUTO_SETTLE_SECONDS).coerceIn(0f, 1f)
             },
             modifier = Modifier.fillMaxWidth().height(4.dp),
+            color = ProgressIndicatorDefaults.linearColor,
+            trackColor = ProgressIndicatorDefaults.linearTrackColor,
         )
         Spacer(Modifier.height(4.dp))
         Text(

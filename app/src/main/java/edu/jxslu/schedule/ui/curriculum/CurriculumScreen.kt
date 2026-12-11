@@ -1,5 +1,7 @@
 package edu.jxslu.schedule.ui.curriculum
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -389,7 +391,8 @@ private fun CourseRow(course: CurriculumCourse, onClick: () -> Unit) {
             Text(
                 text = courseSubLine(course),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                color = if (usesMiuix) MiuixTheme.colorScheme.onSurfaceSecondary
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

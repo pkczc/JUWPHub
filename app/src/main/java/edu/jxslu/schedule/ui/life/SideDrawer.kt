@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.life
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
@@ -35,14 +36,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -723,7 +724,7 @@ private fun WalletHero(
         // 校园卡设置页的等待行同族。
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (arrivalWatching) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     modifier = Modifier.size(12.dp),
                     strokeWidth = 2.dp,
                 )
@@ -1072,12 +1073,13 @@ private fun RechargeTile(
     onClick: () -> Unit,
 ) {
     val primary = MaterialTheme.colorScheme.primary
-    Surface(
+    val shape = nativeCorner(RoundedCornerShape(14.dp), 16.dp)
+    NativeSurface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(shape)
             .clickable(onClickLabel = title, onClick = onClick),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(14.dp),
+        shape = shape,
     ) {
         Column(Modifier.padding(14.dp)) {
             Box(
@@ -1222,7 +1224,7 @@ private fun DrawerRow(
         )
         Spacer(Modifier.width(8.dp))
         if (trailingLoading) {
-            CircularProgressIndicator(
+            NativeCircularProgress(
                 modifier = Modifier.size(12.dp),
                 strokeWidth = 1.5.dp,
                 color = MaterialTheme.colorScheme.primary,

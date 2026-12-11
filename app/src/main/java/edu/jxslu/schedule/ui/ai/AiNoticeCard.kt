@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.ai
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -168,7 +169,7 @@ private fun AttachmentThumb(
             fileName = fileName,
             modifier = Modifier
                 .size(64.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(nativeCorner(RoundedCornerShape(10.dp), 12.dp))
                 .clickable { onOpen() },
             contentDescription = "通知图片，点按查看",
         )

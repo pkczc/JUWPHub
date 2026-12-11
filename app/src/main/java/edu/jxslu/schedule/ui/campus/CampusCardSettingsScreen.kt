@@ -24,14 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
@@ -234,13 +234,14 @@ fun CampusCardSettingsScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         // 与其余二级页同口径：M3 默认 inset（本页跑在 SubpageActivity 独立窗口里，无外层垫 inset）
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text("水宝宝一卡通") },
+                miuixTitle = "水宝宝一卡通",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -333,7 +334,7 @@ fun CampusCardSettingsScreen(
                             modifier = Modifier.padding(top = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                            NativeCircularProgress(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 "正在等待充值到账（${MoneyFormat.fromFen(watching.orderFen)}）· 约 " +
@@ -447,7 +448,7 @@ fun CampusCardSettingsScreen(
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                     ) {
                         if (busy) {
-                            CircularProgressIndicator(
+                            NativeCircularProgress(
                                 modifier = Modifier.size(18.dp),
                                 strokeWidth = 2.dp,
                                 color = MaterialTheme.colorScheme.onPrimary,

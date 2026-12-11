@@ -1,8 +1,7 @@
 package edu.jxslu.schedule.ui.style
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card as MaterialCard
 import androidx.compose.material3.CardColors
@@ -25,42 +24,62 @@ import androidx.compose.ui.unit.dp
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.domain.UiStyle
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.DividerDefaults as MiuixDividerDefaults
 import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
+import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 @Composable
 internal fun Card(
     modifier: Modifier = Modifier,
-    shape: Shape = CardDefaults.shape,
-    colors: CardColors = CardDefaults.cardColors(),
+    shape: Shape? = null,
+    colors: CardColors? = null,
     elevation: CardElevation = CardDefaults.cardElevation(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix) {
-        MiuixCard(
-            modifier,
-            colors.containerColor,
-            insideMargin = PaddingValues(0.dp),
-        ) {
-            CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
-                content()
+        val background = colors?.containerColor ?: MiuixCardDefaults.DefaultColor()
+        val foreground = colors?.contentColor ?: MiuixTheme.colorScheme.onSurface
+        CompositionLocalProvider(LocalContentColor provides foreground) {
+            if (shape == null) {
+                MiuixCard(modifier, background, content = content)
+            } else {
+                MiuixSurface(modifier = modifier, shape = shape, color = background) {
+                    Column(content = content)
+                }
             }
         }
     } else {
-        MaterialCard(modifier, shape, colors, elevation, content = content)
+        MaterialCard(
+            modifier = modifier,
+            shape = shape ?: CardDefaults.shape,
+            colors = colors ?: CardDefaults.cardColors(),
+            elevation = elevation,
+            content = content,
+        )
     }
 }
 
 @Composable
 internal fun HorizontalDivider(
     modifier: Modifier = Modifier,
-    thickness: Dp = DividerDefaults.Thickness,
-    color: Color = DividerDefaults.color,
+    thickness: Dp = Dp.Unspecified,
+    color: Color = Color.Unspecified,
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix) {
-        MiuixHorizontalDivider(modifier, thickness, color)
+        MiuixHorizontalDivider(
+            modifier,
+            if (thickness == Dp.Unspecified) MiuixDividerDefaults.Thickness else thickness,
+            if (color == Color.Unspecified) MiuixDividerDefaults.DividerColor else color,
+        )
     } else {
-        MaterialHorizontalDivider(modifier, thickness, color)
+        MaterialHorizontalDivider(
+            modifier,
+            if (thickness == Dp.Unspecified) DividerDefaults.Thickness else thickness,
+            if (color == Color.Unspecified) DividerDefaults.color else color,
+        )
     }
 }
 
@@ -72,14 +91,28 @@ internal fun ModalBottomSheet(
     sheetState: SheetState = rememberModalBottomSheetState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val miuix = LocalUiStyle.current == UiStyle.Miuix
-    // The shared SheetState also drives the keyboard and animated dismissal on existing pages.
+    if (LocalUiStyle.current != UiStyle.Miuix) {
+        MaterialModalBottomSheet(
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            sheetState = sheetState,
+            content = content,
+        )
+        return
+    }
+
+    val palette = MiuixTheme.colorScheme
+    // SheetState owns the gesture anchors and the IME-aware dismiss sequence.
     MaterialModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        shape = if (miuix) RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp) else BottomSheetDefaults.ExpandedShape,
-        containerColor = if (miuix) MiuixTheme.colorScheme.surface else BottomSheetDefaults.ContainerColor,
+        shape = SmoothRoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+        containerColor = palette.surface,
+        contentColor = palette.onSurface,
+        tonalElevation = 0.dp,
+        scrimColor = palette.windowDimming,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = palette.onSurfaceSecondary) },
         content = content,
     )
 }

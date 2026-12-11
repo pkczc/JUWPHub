@@ -14,19 +14,25 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import edu.jxslu.schedule.ui.theme.LocalMiuixAppearance
+import edu.jxslu.schedule.ui.theme.MiuixBackdrop
+import edu.jxslu.schedule.ui.theme.miuixBarSurface
 import top.yukonga.miuix.kmp.basic.FloatingToolbar
+import top.yukonga.miuix.kmp.basic.FloatingToolbarDefaults
 import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 @Composable
 internal fun MiuixNavigation(
@@ -34,9 +40,12 @@ internal fun MiuixNavigation(
     selectedIndex: Int,
     height: Dp,
     floating: Boolean,
+    backdrop: MiuixBackdrop?,
     onSelect: (Int) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
+    val translucent = backdrop != null || LocalMiuixAppearance.current.glass
+    val tint = colors.surfaceContainer
     // Miuix 0.4.5's NavigationBar handles touch directly. Keep selectable tab semantics for TalkBack.
     val tabRow: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().selectableGroup()) {
@@ -67,13 +76,21 @@ internal fun MiuixNavigation(
     }
     if (floating) {
         FloatingToolbar(
-            color = colors.surfaceContainer.copy(alpha = 0.82f),
+            modifier = Modifier.miuixBarSurface(
+                backdrop = backdrop,
+                tint = tint,
+                shape = SmoothRoundedCornerShape(FloatingToolbarDefaults.CornerRadius),
+            ),
+            color = if (translucent) Color.Transparent else tint.copy(alpha = 0.82f),
             outSidePadding = PaddingValues(0.dp),
             defaultWindowInsetsPadding = false,
             content = tabRow,
         )
     } else {
-        Surface(color = colors.surfaceContainer) {
+        Surface(
+            modifier = Modifier.miuixBarSurface(backdrop, tint),
+            color = if (translucent) Color.Transparent else tint,
+        ) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
                 HorizontalDivider()
                 tabRow()

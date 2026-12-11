@@ -75,7 +75,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -131,8 +130,13 @@ import edu.jxslu.schedule.ui.water.WaterEntrySheet
 import com.google.zxing.client.android.Intents
 import edu.jxslu.schedule.ui.style.MiuixNavigation
 import edu.jxslu.schedule.ui.theme.JuwTheme
+import edu.jxslu.schedule.ui.theme.LocalMiuixAppearance
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.ui.theme.MiuixBackdrop
 import edu.jxslu.schedule.ui.theme.Motion
+import edu.jxslu.schedule.ui.theme.ProvideAppDensity
+import edu.jxslu.schedule.ui.theme.captureMiuixBackdrop
+import edu.jxslu.schedule.ui.theme.rememberMiuixBackdrop
 import edu.jxslu.schedule.domain.UiStyle
 import top.yukonga.miuix.kmp.basic.NavigationItem
 import edu.jxslu.schedule.ui.theme.semanticColors
@@ -144,7 +148,7 @@ import edu.jxslu.schedule.ui.qzxy.QzxyViewModel
 import edu.jxslu.schedule.ui.week.WeekScreen
 import edu.jxslu.schedule.ui.week.ScheduleBackgroundLayer
 import edu.jxslu.schedule.domain.BgScale
-import edu.jxslu.schedule.domain.FontScalePolicy
+import edu.jxslu.schedule.domain.MiuixAppearance
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
 import edu.jxslu.schedule.domain.ThemePalette
@@ -410,6 +414,7 @@ private data class ThemeSnapshot(
     /** 字体缩放锁定（「固定字体大小」）：首帧也要用真值，否则关掉开关的窗口会先渲染一帧固定字号。 */
     val fontScaleLocked: Boolean,
     val uiStyle: UiStyle,
+    val miuixAppearance: MiuixAppearance,
 )
 
 private fun DisplayPrefs.toThemeSnapshot() = ThemeSnapshot(
@@ -418,6 +423,7 @@ private fun DisplayPrefs.toThemeSnapshot() = ThemeSnapshot(
     palette = themePalette,
     fontScaleLocked = fontScaleLocked,
     uiStyle = uiStyle,
+    miuixAppearance = miuixAppearance,
 )
 
 /**
@@ -470,49 +476,26 @@ internal fun JuwRoot(content: @Composable () -> Unit) {
     val displayPrefs = Graph.repository(LocalContext.current).displayPrefs
     val prefs by displayPrefs.collectAsStateWithLifecycle(initialValue = displayPrefs.replayCache.lastOrNull())
     val snapshot = prefs?.toThemeSnapshot() ?: startupSnapshotBlocking().prefs.toThemeSnapshot()
-    val darkTheme = when (snapshot.themeMode) {
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
-        ThemeMode.System -> isSystemInDarkTheme()
-    }
-    // 动态取色默认关；关着时用内置配色里选中的那套（默认晴空蓝），开着才跟壁纸
-    CompositionLocalProvider(LocalUiStyle provides snapshot.uiStyle) {
+    val darkTheme = snapshot.themeMode.isDark(isSystemInDarkTheme())
+    val miuix = snapshot.uiStyle == UiStyle.Miuix
+    val appearance = snapshot.miuixAppearance
+    CompositionLocalProvider(
+        LocalUiStyle provides snapshot.uiStyle,
+        LocalMiuixAppearance provides appearance,
+    ) {
         JuwTheme(
             darkTheme = darkTheme,
             dynamicColor = snapshot.dynamicColor,
             palette = snapshot.palette,
         ) {
-            // 字体缩放锁定（「固定字体大小」，默认开）：全 App 唯一的字形缩放覆盖点。
-            ProvideFixedFontScale(locked = snapshot.fontScaleLocked) {
+            ProvideAppDensity(
+                fontScaleLocked = snapshot.fontScaleLocked,
+                pageScale = if (miuix) appearance.pageScale else 1f,
+            ) {
                 // 预报名仪表板（DESIGN §4.45，2026-10-21）：与窗口内容同级。
                 edu.jxslu.schedule.ui.wenqu.WenquPreregDashboardHost()
                 content()
             }
-        }
-    }
-}
-
-/**
- * 字体缩放锁定（「固定字体大小」）：把 Compose 树的 `fontScale` 钉在
- * [FontScalePolicy.effectiveFontScale] 的结果上（固定 0.9×）。
- *
- * 只覆盖 `fontScale`——密度（dp/px）原样透传，图标、间距、命中区、自适应行高
- * 等一切按 dp 的几何都不受影响；`sp` 的换算从此与系统「字体大小」设置脱钩。
- * 弹层 / 底部弹层 / 下拉菜单是同一合成树的子组合，继承这层 `LocalDensity`，无需各自处理。
- *
- * 未锁定时与系统值恒等，不额外包一层 Provider（避免无谓的 Density 实例）。
- */
-@Composable
-private fun ProvideFixedFontScale(locked: Boolean, content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    val scale = FontScalePolicy.effectiveFontScale(locked, density.fontScale)
-    if (scale == density.fontScale) {
-        content()
-    } else {
-        CompositionLocalProvider(
-            LocalDensity provides Density(density.density, scale),
-        ) {
-            content()
         }
     }
 }
@@ -627,6 +610,7 @@ private data class BottomTab(
 private fun AppBottomBar(
     floating: Boolean,
     tabs: List<BottomTab>,
+    backdrop: MiuixBackdrop?,
     currentRoute: String?,
     onSelect: (BottomTab) -> Unit,
 ) {
@@ -649,6 +633,7 @@ private fun AppBottomBar(
                     selectedIndex = tabs.indexOfFirst { it.route == currentRoute },
                     height = if (floating) FloatingPillHeight else PlainBottomBarHeight,
                     floating = floating,
+                    backdrop = backdrop,
                     onSelect = { index -> onSelect(tabs[index]) },
                 )
             } else {
@@ -1304,6 +1289,7 @@ internal fun JuwApp(
     // shellPrefs 流仍订阅着背景图/底栏开关等运行时可变项，别顺手把这里改回它。
     val floatingNavBar = floatingNavBarEffective ?: resolveFloatingNavBarBlocking()
         .also { floatingNavBarEffective = it }
+    val navBackdrop = rememberMiuixBackdrop()
 
     // 启动页（DESIGN §3.3）：按窗口读死一次（见 resolveStartRouteBlocking 的 KDoc）——
     // NavHost 的 startDestination 中途变会把用户弹回起点，改完由设置页提示重启生效。
@@ -1500,6 +1486,7 @@ internal fun JuwApp(
                 AppBottomBar(
                     floating = floatingNavBar,
                     tabs = tabs,
+                    backdrop = navBackdrop,
                     // 在这里读而不是在 JuwApp 体里读：作用域收到底栏（见上方那条注释）
                     currentRoute = navController.currentRouteOrNull(),
                     onSelect = { tab ->
@@ -1516,7 +1503,10 @@ internal fun JuwApp(
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize()) {
+        val backdropBase = if (navBackdrop != null) {
+            Modifier.background(MaterialTheme.colorScheme.background)
+        } else Modifier
+        Box(Modifier.fillMaxSize().captureMiuixBackdrop(navBackdrop).then(backdropBase)) {
             // 背景层（DESIGN §4.21/§4.22）：铺满整个窗口（状态栏 → 屏幕底），
             // 放在 NavHost 之前，因此它在所有页面内容之下、也在底栏之下。
             //

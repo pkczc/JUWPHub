@@ -25,10 +25,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LinearProgressIndicator
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.Slider
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -180,10 +180,10 @@ fun ToolboxActionBar(
     progress: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    NativeSurface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             if (progress) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                NativeLinearProgress(modifier = Modifier.fillMaxWidth())
             }
             Row(
                 modifier = Modifier

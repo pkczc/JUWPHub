@@ -9,6 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -105,7 +106,7 @@ fun RechargeSheet(
             } else {
                 // 目标账户选择（DESIGN §3.10）：正式卡 = 食堂/门禁；电子账户 = 电费等线上缴费
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.FilterChip(
+                    NativeFilterChip(
                         selected = !toElectric,
                         onClick = { toElectric = false },
                         label = {
@@ -115,7 +116,7 @@ fun RechargeSheet(
                             )
                         },
                     )
-                    androidx.compose.material3.FilterChip(
+                    NativeFilterChip(
                         selected = toElectric,
                         onClick = { toElectric = true },
                         label = {

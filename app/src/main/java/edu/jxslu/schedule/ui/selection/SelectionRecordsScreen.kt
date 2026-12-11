@@ -17,13 +17,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AssistChip
+import edu.jxslu.schedule.ui.NativeAssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -144,10 +144,11 @@ fun SelectionRecordsScreen(onBack: () -> Unit) {
         refresh(force = false)
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("已选课程", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "已选课程",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -171,7 +172,7 @@ fun SelectionRecordsScreen(onBack: () -> Unit) {
             ) {
                 LoadingHint("正在读取选课记录")
             }
-            return@Scaffold
+            return@NativePageScaffold
         }
         LazyColumn(
             modifier = Modifier
@@ -261,14 +262,14 @@ private fun TermChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         terms.forEach { term ->
-            FilterChip(
+            NativeFilterChip(
                 selected = term == selected,
                 onClick = { onSelect(term) },
                 label = { Text(term) },
             )
         }
         if (hasMore) {
-            AssistChip(onClick = onMore, label = { Text("更多学期") })
+            NativeAssistChip(onClick = onMore, label = { Text("更多学期") })
         }
     }
 }

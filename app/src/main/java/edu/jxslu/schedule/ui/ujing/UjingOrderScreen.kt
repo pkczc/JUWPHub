@@ -29,13 +29,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativePageScaffold
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -87,10 +87,11 @@ fun UjingOrderScreen(onBack: () -> Unit = {}) {
     val context = LocalContext.current
     val draftStore = remember { Graph.ujingDraft(context) }
     val draft by draftStore.draft.collectAsStateWithLifecycle()
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("确认下单") },
+                miuixTitle = "确认下单",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -117,7 +118,7 @@ fun UjingOrderScreen(onBack: () -> Unit = {}) {
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = onBack) { Text("返回") }
             }
-            return@Scaffold
+            return@NativePageScaffold
         }
         OrderReadyContent(
             draft = current,
@@ -242,7 +243,7 @@ private fun OrderReadyContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         dryTimeOptions.forEach { minutes ->
-                            FilterChip(
+                            NativeFilterChip(
                                 selected = dryTimeMinutes == minutes,
                                 onClick = { dryTimeMinutes = minutes },
                                 enabled = orderable,
@@ -504,7 +505,7 @@ private fun PreferenceSection(
             if (showTemperature) {
                 ChipRow("水温") {
                     UjingState.temperatureOptions.forEach { (id, label) ->
-                        FilterChip(
+                        NativeFilterChip(
                             selected = temperatureId == id,
                             onClick = { onTemperature(id) },
                             label = { Text(label) },
@@ -514,12 +515,12 @@ private fun PreferenceSection(
             }
             if (showAddons) {
                 ChipRow("投放") {
-                    FilterChip(
+                    NativeFilterChip(
                         selected = addDetergent,
                         onClick = onDetergent,
                         label = { Text("洗衣液") },
                     )
-                    FilterChip(
+                    NativeFilterChip(
                         selected = addDisinfectant,
                         onClick = onDisinfectant,
                         label = { Text("消毒液") },
@@ -615,7 +616,7 @@ private fun OrderActionBar(
             }
         },
     )
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    NativeSurface(color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -697,7 +698,7 @@ internal fun ScanBadgePill(badge: UjingState.ScanBadge) {
         UjingState.ScanBadge.InUse -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         UjingState.ScanBadge.Fault, UjingState.ScanBadge.Offline -> MaterialTheme.colorScheme.error
     }
-    Surface(color = color.copy(alpha = 0.12f), shape = RoundedCornerShape(50)) {
+    NativeSurface(color = color.copy(alpha = 0.12f), shape = RoundedCornerShape(50)) {
         Text(
             badge.label,
             style = MaterialTheme.typography.labelMedium,

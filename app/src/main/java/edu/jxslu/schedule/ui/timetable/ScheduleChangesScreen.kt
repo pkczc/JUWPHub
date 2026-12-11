@@ -14,12 +14,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
@@ -243,10 +243,11 @@ fun ScheduleChangesScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("变动检测", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "变动检测",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -396,7 +397,7 @@ fun ScheduleChangesScreen(
                 .fillMaxSize()
                 .padding(padding),
             contentAlignment = Alignment.Center,
-        ) { CircularProgressIndicator() }
+        ) { NativeCircularProgress() }
     }
 
     if (showIntervalPicker) {

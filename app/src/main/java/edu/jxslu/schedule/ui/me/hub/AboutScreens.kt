@@ -19,7 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -145,11 +145,12 @@ fun AboutUpdateScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets.statusBars,
                 title = { Text("关于与更新") },
+                miuixTitle = "关于与更新",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -415,11 +416,12 @@ fun PermissionsStorageScreen(
         }.onFailure { showNotice("无法发起分享") }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text("权限与存储") },
+                miuixTitle = "权限与存储",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -600,11 +602,12 @@ fun TermsDeclarationsScreen(
     var showUserNotice by remember { mutableStateOf(false) }
     var showRechargeNotice by remember { mutableStateOf(false) }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = WindowInsets.statusBars,
                 title = { Text("条款与声明") },
+                miuixTitle = "条款与声明",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

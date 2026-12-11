@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.week
 
+import edu.jxslu.schedule.ui.nativeCorner
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
@@ -34,7 +35,7 @@ import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -278,11 +279,12 @@ fun ScheduleShareScreen(
         val windowWidth = maxWidth
         val windowHeight = maxHeight
 
-        Scaffold(
+        NativePageScaffold(
             modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
                     title = { Text("导出为图片") },
+                    miuixTitle = "导出为图片",
                     navigationIcon = {
                         IconButton(onClick = { if (!busy) onBack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -508,7 +510,7 @@ private fun ToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 44.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(nativeCorner(RoundedCornerShape(12.dp), 14.dp))
             .clickable(enabled = enabled) { onChecked(!checked) }
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

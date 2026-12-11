@@ -1,5 +1,11 @@
 package edu.jxslu.schedule.ui.style
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
@@ -10,14 +16,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,19 +40,30 @@ import androidx.compose.material3.MenuItemColors
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.ui.theme.Motion
 import edu.jxslu.schedule.domain.UiStyle
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
+import top.yukonga.miuix.kmp.basic.PopupPositionProvider as MiuixPopupPositionProvider
 import top.yukonga.miuix.kmp.extra.SuperDialogDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixIndication
@@ -150,8 +170,16 @@ fun AlertDialog(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                dismissButton?.invoke()
-                                confirmButton()
+                                if (dismissButton != null) {
+                                    CompositionLocalProvider(
+                                        LocalMiuixDialogConfirmButton provides false,
+                                        content = dismissButton,
+                                    )
+                                }
+                                CompositionLocalProvider(
+                                    LocalMiuixDialogConfirmButton provides true,
+                                    content = confirmButton,
+                                )
                             }
                         }
                     }
@@ -176,21 +204,93 @@ fun DropdownMenu(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // The Android Popup keeps the anchor and focus in the caller's window, even inside a dialog.
-    MaterialDropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismissRequest,
-        modifier = modifier,
-        offset = offset,
-        scrollState = scrollState,
-        properties = properties,
-        shape = shape,
-        containerColor = containerColor,
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
-        border = border,
-        content = content,
-    )
+    if (!useMiuix) {
+        MaterialDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismissRequest,
+            modifier = modifier,
+            offset = offset,
+            scrollState = scrollState,
+            properties = properties,
+            shape = shape,
+            containerColor = containerColor,
+            tonalElevation = tonalElevation,
+            shadowElevation = shadowElevation,
+            border = border,
+            content = content,
+        )
+        return
+    }
+
+    val visibility = remember { MutableTransitionState(false) }
+    visibility.targetState = expanded
+    if (visibility.currentState || visibility.targetState) {
+        // The Miuix overlay host lives outside the Android dialog that can own this menu's anchor.
+        val density = LocalDensity.current
+        val positionProvider = remember(density, offset) {
+            val offsetPx = with(density) { IntOffset(offset.x.roundToPx(), offset.y.roundToPx()) }
+            val position = ListPopupDefaults.DropdownPositionProvider
+            val margin = with(density) { position.getMargins().calculateTopPadding().roundToPx() }
+            object : PopupPositionProvider {
+                override fun calculatePosition(
+                    anchorBounds: IntRect,
+                    windowSize: IntSize,
+                    layoutDirection: LayoutDirection,
+                    popupContentSize: IntSize,
+                ): IntOffset {
+                    val ltr = layoutDirection == LayoutDirection.Ltr
+                    val x = if (ltr) offsetPx.x else -offsetPx.x
+                    val verticalMargin = margin.coerceAtMost(
+                        (windowSize.height - popupContentSize.height).coerceAtLeast(0) / 2,
+                    )
+                    val popupPosition = position.calculatePosition(
+                        anchorBounds = IntRect(
+                            anchorBounds.left + x, anchorBounds.top + offsetPx.y,
+                            anchorBounds.right + x, anchorBounds.bottom + offsetPx.y,
+                        ),
+                        windowBounds = IntRect(0, 0, windowSize.width, windowSize.height),
+                        layoutDirection = layoutDirection,
+                        popupContentSize = popupContentSize,
+                        popupMargin = IntRect(0, verticalMargin, 0, verticalMargin),
+                        alignment = if (ltr) MiuixPopupPositionProvider.Align.Left else MiuixPopupPositionProvider.Align.Right,
+                    )
+                    return IntOffset(popupPosition.x, popupPosition.y.coerceAtLeast(0))
+                }
+            }
+        }
+        Popup(
+            popupPositionProvider = positionProvider,
+            onDismissRequest = onDismissRequest,
+            properties = properties,
+        ) {
+            AnimatedVisibility(
+                visibleState = visibility,
+                enter = fadeIn(Motion.state()) + scaleIn(Motion.state(), initialScale = 0.8f),
+                exit = fadeOut(Motion.exit()) + scaleOut(Motion.exit(), targetScale = 0.8f),
+            ) {
+                val elevation = LocalAbsoluteTonalElevation.current + tonalElevation
+                val colors = MaterialTheme.colorScheme
+                val surfaceColor = if (containerColor == colors.surface && LocalTonalElevationEnabled.current) {
+                    colors.surfaceColorAtElevation(elevation)
+                } else {
+                    containerColor
+                }
+                CompositionLocalProvider(LocalAbsoluteTonalElevation provides elevation) {
+                    MiuixSurface(
+                        shape = shape,
+                        color = surfaceColor,
+                        border = border,
+                        shadowElevation = shadowElevation,
+                    ) {
+                        Column(
+                            modifier = modifier.width(IntrinsicSize.Max).verticalScroll(scrollState),
+                            content = content,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

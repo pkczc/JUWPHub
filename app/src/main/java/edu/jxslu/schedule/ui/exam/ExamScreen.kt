@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.exam
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -379,7 +380,7 @@ private fun ExamBadge(text: String, emphasize: Boolean) {
                 } else {
                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
                 },
-                shape = RoundedCornerShape(6.dp),
+                shape = nativeCorner(RoundedCornerShape(6.dp), 8.dp),
             )
             .padding(horizontal = 6.dp, vertical = 2.dp),
     )

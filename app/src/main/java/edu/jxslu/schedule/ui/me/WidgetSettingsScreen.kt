@@ -3,7 +3,7 @@ package edu.jxslu.schedule.ui.me
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
-import android.graphics.drawable.Icon
+import android.graphics.drawable.Icon as AndroidIcon
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import edu.jxslu.schedule.ui.style.Switch
 import androidx.compose.material3.Text
@@ -178,10 +178,11 @@ fun WidgetSettingsScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("桌面小组件") },
+                miuixTitle = "桌面小组件",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -482,7 +483,7 @@ private fun requestTile(
         manager.requestAddTileService(
             ComponentName(context, entry.service),
             entry.label,
-            Icon.createWithResource(context, entry.drawableRes),
+            AndroidIcon.createWithResource(context, entry.drawableRes),
             ContextCompat.getMainExecutor(context),
         ) { result ->
             when (result) {

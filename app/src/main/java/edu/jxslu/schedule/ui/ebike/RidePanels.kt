@@ -41,13 +41,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import androidx.compose.material3.Surface
@@ -1505,7 +1506,7 @@ internal fun RideBikePanel(
                                     },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                CircularProgressIndicator(
+                                NativeCircularProgress(
                                     strokeWidth = 2.dp,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp),
@@ -2833,10 +2834,11 @@ private fun RideCountdown(
                 modifier = Modifier.padding(bottom = 3.dp),
             )
         }
-        LinearProgressIndicator(
+        NativeLinearProgress(
             progress = { progress },
             modifier = Modifier.fillMaxWidth(),
             trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+            color = ProgressIndicatorDefaults.linearColor,
         )
         autoReturnHint?.let { line ->
             Text(
@@ -2945,7 +2947,7 @@ internal fun MapCircleButton(
             contentAlignment = Alignment.Center,
         ) {
             if (busy) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxSize(),

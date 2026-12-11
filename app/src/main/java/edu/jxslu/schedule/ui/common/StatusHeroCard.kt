@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.ui.nativeCorner
 import edu.jxslu.schedule.ui.theme.Motion
 import edu.jxslu.schedule.ui.theme.semanticColors
+import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 
 /**
  * 卡片观感的**第二种官方规格**：状态英雄卡（DESIGN §3.2）。
@@ -70,7 +72,7 @@ fun StatusHeroCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(StatusHeroCardDefaults.Shape)
+            .clip(nativeCorner(StatusHeroCardDefaults.Shape, MiuixCardDefaults.CornerRadius))
             .background(container)
             .padding(contentPadding),
         content = content,

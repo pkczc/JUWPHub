@@ -35,6 +35,9 @@ import edu.jxslu.schedule.domain.ShortcutSettings
 import edu.jxslu.schedule.domain.Shortcuts
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
+import edu.jxslu.schedule.domain.MiuixAppearance
+import edu.jxslu.schedule.domain.MiuixColorStyle
+import edu.jxslu.schedule.domain.MiuixKeyColor
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.TimetablePrefs
 import edu.jxslu.schedule.domain.UiStyle
@@ -126,6 +129,19 @@ class DisplayPrefsStore(internal val context: Context) {
 
     val uiStyle: Flow<UiStyle> = context.displayDataStore.data.map { p ->
         UiStyle.fromId(p.asMap()[KEY_UI_STYLE] as? String)
+    }.distinctUntilChanged()
+
+    val miuixAppearance: Flow<MiuixAppearance> = context.displayDataStore.data.map { p ->
+        MiuixAppearance(
+            // 旧版本共用动态取色开关，首次切换 Miuix Monet 后单独保存。
+            monet = p[KEY_MIUIX_MONET] ?: p[KEY_DYNAMIC_COLOR] ?: false,
+            pageScalePercent = (p[KEY_MIUIX_PAGE_SCALE] ?: 100).coerceIn(MiuixAppearance.PageScaleRange),
+            blur = p[KEY_MIUIX_BLUR] ?: false,
+            glass = p[KEY_MIUIX_GLASS] ?: false,
+            keyColor = MiuixKeyColor.fromId(p[KEY_MIUIX_KEY_COLOR]),
+            colorStyle = MiuixColorStyle.fromId(p[KEY_MIUIX_COLOR_STYLE]),
+            pureBlack = p[KEY_MIUIX_PURE_BLACK] ?: false,
+        )
     }.distinctUntilChanged()
 
     /** 触感反馈开关。全局项：交互手感属于设备级偏好，不随课表切换。 */
@@ -1369,6 +1385,17 @@ class DisplayPrefsStore(internal val context: Context) {
     }
 
     suspend fun setUiStyle(value: UiStyle) = put(KEY_UI_STYLE, value.id)
+
+    suspend fun setMiuixMonet(value: Boolean) = put(KEY_MIUIX_MONET, value)
+
+    suspend fun setMiuixPageScale(percent: Int) =
+        put(KEY_MIUIX_PAGE_SCALE, percent.coerceIn(MiuixAppearance.PageScaleRange))
+
+    suspend fun setMiuixBlur(value: Boolean) = put(KEY_MIUIX_BLUR, value)
+    suspend fun setMiuixGlass(value: Boolean) = put(KEY_MIUIX_GLASS, value)
+    suspend fun setMiuixKeyColor(value: MiuixKeyColor) = put(KEY_MIUIX_KEY_COLOR, value.name)
+    suspend fun setMiuixColorStyle(value: MiuixColorStyle) = put(KEY_MIUIX_COLOR_STYLE, value.name)
+    suspend fun setMiuixPureBlack(value: Boolean) = put(KEY_MIUIX_PURE_BLACK, value)
 
     suspend fun setHapticsEnabled(value: Boolean) = put(KEY_HAPTICS_ENABLED, value)
 

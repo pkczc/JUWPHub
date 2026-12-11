@@ -1,6 +1,9 @@
 package edu.jxslu.schedule.data
 
 import edu.jxslu.schedule.data.prefs.DisplayPrefs
+import edu.jxslu.schedule.domain.MiuixAppearance
+import edu.jxslu.schedule.domain.MiuixColorStyle
+import edu.jxslu.schedule.domain.MiuixKeyColor
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.UiStyle
@@ -13,6 +16,22 @@ import org.junit.Test
  * 显示偏好默认值契约（新装用户第一眼看到的形态；改默认值必须是有意的需求变更）。
  */
 class DisplayPrefsDefaultsTest {
+
+    @Test
+    fun miuixAppearanceDefaultsPreserveExistingTheme() {
+        val miuix = DisplayPrefs().miuixAppearance
+        assertEquals(1f, miuix.pageScale, 0f)
+        assertFalse(miuix.monet)
+        assertFalse(miuix.blur)
+        assertFalse(miuix.glass)
+        assertFalse(miuix.pureBlack)
+        assertEquals(MiuixKeyColor.Wallpaper, MiuixKeyColor.fromId("unknown"))
+        assertEquals(MiuixColorStyle.TonalSpot, MiuixColorStyle.fromId(null))
+        assertEquals(MiuixKeyColor.Sakura, MiuixKeyColor.fromId(MiuixKeyColor.Sakura.name))
+        assertEquals(MiuixColorStyle.Vibrant, MiuixColorStyle.fromId(MiuixColorStyle.Vibrant.name))
+        assertEquals(0.8f, MiuixAppearance(pageScalePercent = 0).pageScale, 0f)
+        assertEquals(1.1f, MiuixAppearance(pageScalePercent = 200).pageScale, 0f)
+    }
 
     @Test
     fun existingSwitchesKeepTheirDefaults() {

@@ -1,5 +1,8 @@
 package edu.jxslu.schedule.ui.onboarding
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import edu.jxslu.schedule.ui.usesMiuix
+import edu.jxslu.schedule.ui.nativeCorner
 import android.app.Activity
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -61,15 +64,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.AlertDialog
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSegments
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
@@ -116,7 +117,6 @@ import edu.jxslu.schedule.R
 import edu.jxslu.schedule.SubpageActivity
 import edu.jxslu.schedule.SubpageScreen
 import edu.jxslu.schedule.data.prefs.OnboardingSyncOutcome
-import edu.jxslu.schedule.data.repo.ScheduleSync
 import edu.jxslu.schedule.data.repo.ScheduleTermImport
 import edu.jxslu.schedule.data.repo.ScholarProgressSync
 import edu.jxslu.schedule.data.repo.ScoreSync
@@ -414,7 +414,7 @@ fun OnboardingScreen(onFinish: () -> Unit, startAtJw: Boolean = false) {
     // 缺了这层，本屏所有没写 `color` 的 `Text` / `Icon` 会落回 `LocalContentColor` 的默认值
     // 纯黑——浅色主题下与近黑正文几乎没差别所以看不出来，深色主题下标题直接糊进背景
     // （2026-09-29 模拟器复现：「欢迎使用 JUWPHub」几乎不可见）。
-    Surface(
+    NativeSurface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
     ) {
@@ -574,6 +574,13 @@ fun OnboardingScreen(onFinish: () -> Unit, startAtJw: Boolean = false) {
             },
         )
     }
+}
+
+@Composable
+private fun onboardingPanelColor(): Color = if (usesMiuix) {
+    MiuixTheme.colorScheme.surface
+} else {
+    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f)
 }
 
 // ---------------------------------------------------------------- 顶栏
@@ -793,8 +800,8 @@ private fun WhyCard(question: String, body: String, modifier: Modifier = Modifie
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+            .clip(nativeCorner(RoundedCornerShape(14.dp), 16.dp))
+            .background(onboardingPanelColor())
             .animateContentSize(tween(240, easing = FastOutSlowInEasing)),
     ) {
         Row(
@@ -836,7 +843,7 @@ private fun TrustBar(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
+            .clip(nativeCorner(RoundedCornerShape(13.dp), 14.dp))
             .background(MaterialTheme.semanticColors.success.copy(alpha = 0.12f))
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.Top,
@@ -882,7 +889,7 @@ private fun SuccessRow(text: String) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
+            .clip(nativeCorner(RoundedCornerShape(13.dp), 14.dp))
             .background(MaterialTheme.semanticColors.success.copy(alpha = 0.13f))
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -959,7 +966,7 @@ private fun StepActions(
                 .height(52.dp),
         ) {
             if (busy) {
-                CircularProgressIndicator(
+                NativeCircularProgress(
                     modifier = Modifier.size(18.dp),
                     strokeWidth = 2.dp,
                     color = MaterialTheme.colorScheme.onPrimary,
@@ -1278,8 +1285,8 @@ private fun FeatureCell(icon: ImageVector, label: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(72.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+            .clip(nativeCorner(RoundedCornerShape(16.dp), 16.dp))
+            .background(onboardingPanelColor())
             .padding(vertical = 12.dp),
     ) {
         Box(
@@ -1790,18 +1797,16 @@ private fun QiekjStep(
             }
             Spacer(Modifier.height(16.dp))
             StaggerIn(1) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = !tokenMode,
-                        onClick = { tokenMode = false; notice = null; successMessage = null },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    ) { Text("短信验证码") }
-                    SegmentedButton(
-                        selected = tokenMode,
-                        onClick = { tokenMode = true; notice = null; successMessage = null },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    ) { Text("粘贴 Token") }
-                }
+                NativeSegments(
+                    labels = listOf("短信验证码", "粘贴 Token"),
+                    selectedIndex = if (tokenMode) 1 else 0,
+                    onSelect = { index ->
+                        tokenMode = index == 1
+                        notice = null
+                        successMessage = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Spacer(Modifier.height(14.dp))
             StaggerIn(2) {
@@ -2081,23 +2086,16 @@ private fun QzxyStep(
             }
             Spacer(Modifier.height(16.dp))
             StaggerIn(1) {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    SegmentedButton(
-                        selected = mode == QzxyMode.Password,
-                        onClick = { mode = QzxyMode.Password; notice = null; successMessage = null },
-                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-                    ) { Text("密码") }
-                    SegmentedButton(
-                        selected = mode == QzxyMode.Sms,
-                        onClick = { mode = QzxyMode.Sms; notice = null; successMessage = null },
-                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-                    ) { Text("短信验证码") }
-                    SegmentedButton(
-                        selected = mode == QzxyMode.Session,
-                        onClick = { mode = QzxyMode.Session; notice = null; successMessage = null },
-                        shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-                    ) { Text("会话串") }
-                }
+                NativeSegments(
+                    labels = listOf("密码", "短信验证码", "会话串"),
+                    selectedIndex = mode.ordinal,
+                    onSelect = { index ->
+                        mode = QzxyMode.entries[index]
+                        notice = null
+                        successMessage = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             Spacer(Modifier.height(14.dp))
             StaggerIn(2) {
@@ -2362,8 +2360,8 @@ private fun OptionalAccountRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(15.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+            .clip(nativeCorner(RoundedCornerShape(15.dp), 16.dp))
+            .background(onboardingPanelColor())
             .clickable(onClick = onOpen)
             .padding(horizontal = 15.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2404,7 +2402,7 @@ private fun BgSyncLine(phase: BgSyncPhase) {
     when (phase) {
         BgSyncPhase.Idle -> return
         BgSyncPhase.Running -> CenteredNote {
-            CircularProgressIndicator(
+            NativeCircularProgress(
                 modifier = Modifier.size(13.dp),
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,
@@ -2562,8 +2560,8 @@ private fun StatusRow(
     Row(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(15.dp))
-            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.04f))
+            .clip(nativeCorner(RoundedCornerShape(15.dp), 16.dp))
+            .background(onboardingPanelColor())
             .padding(horizontal = 15.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

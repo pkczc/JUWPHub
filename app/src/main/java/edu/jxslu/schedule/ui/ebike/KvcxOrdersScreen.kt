@@ -14,15 +14,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import edu.jxslu.schedule.ui.NativePageScaffold
+import edu.jxslu.schedule.ui.NativeSegments
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,10 +79,11 @@ fun KvcxOrdersScreen(onBack: () -> Unit = {}) {
     // 有订单但被「仅显示有费用」滤空了：空态文案要说清是筛掉了，而不是这个月没骑车
     val filteredEmpty = state.onlyPaid && !state.orders.isNullOrEmpty() && visible.isEmpty()
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("历史订单") },
+                miuixTitle = "历史订单",
                 navigationIcon = { PageBackButton(onBack) },
             )
         },
@@ -124,7 +123,7 @@ fun KvcxOrdersScreen(onBack: () -> Unit = {}) {
             // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
             // busy 只续命——本页 loading 在「定月份 + 读缓存」两步之后才置真，直接接它会漏帧。
             val refreshHold = rememberRefreshHold(busy = state.loading && state.orders != null)
-            PullToRefreshBox(
+            StylePullToRefreshBox(
                 // 首屏加载由下面的 LoadingHint 表达；只有「已有数据再刷新」才转下拉指示器
                 isRefreshing = refreshHold.isRefreshing,
                 onRefresh = {
@@ -242,7 +241,7 @@ private fun FilterRow(onlyPaid: Boolean, count: Int, totalCents: Long, onToggle:
             .padding(start = 16.dp, end = 16.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilterChip(
+        NativeFilterChip(
             selected = onlyPaid,
             onClick = onToggle,
             label = { Text("仅显示有费用", style = MaterialTheme.typography.labelMedium) },
@@ -263,26 +262,17 @@ private fun FilterRow(onlyPaid: Boolean, count: Int, totalCents: Long, onToggle:
 /** 车型分档：官方历史订单页的两个 tab（`deviceType` 1 / 2）。 */
 @Composable
 private fun DeviceTabs(deviceType: Int, onSelect: (Int) -> Unit) {
-    SingleChoiceSegmentedButtonRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-    ) {
-        listOf(
-            KvcxOrdersViewModel.DEVICE_EBIKE to "电单车",
-            KvcxOrdersViewModel.DEVICE_BIKE to "单车",
-        ).forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = deviceType == value,
-                onClick = { onSelect(value) },
-                // 不显示选中对勾：选中段自带填充色（与缴费账单页同口径）
-                icon = {},
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                modifier = Modifier.height(36.dp),
-            )
-        }
-    }
+    val deviceOptions = listOf(
+        KvcxOrdersViewModel.DEVICE_EBIKE to "电单车",
+        KvcxOrdersViewModel.DEVICE_BIKE to "单车",
+    )
+    NativeSegments(
+        labels = deviceOptions.map { it.second },
+        selectedIndex = deviceOptions.indexOfFirst { it.first == deviceType },
+        onSelect = { onSelect(deviceOptions[it].first) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        compact = true,
+    )
 }
 
 /**

@@ -12,7 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -53,7 +53,7 @@ fun NoteCourseScreen(
     val notes by repo.observeForCourse(courseName).collectAsStateWithLifecycle(initialValue = null)
     var viewer by remember { mutableStateOf<String?>(null) }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = {

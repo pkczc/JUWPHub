@@ -27,7 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
@@ -35,13 +35,13 @@ import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -255,10 +255,11 @@ fun QzxyScreen(
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("趣智校园") },
+                miuixTitle = "趣智校园",
                 navigationIcon = {
                     IconButton(onClick = requestBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -276,7 +277,7 @@ fun QzxyScreen(
         // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
         // busy 只续命——直接接 state.refreshingBalance 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
         val refreshHold = rememberRefreshHold(busy = state.refreshingBalance)
-        PullToRefreshBox(
+        StylePullToRefreshBox(
             isRefreshing = refreshHold.isRefreshing,
             onRefresh = {
                 refreshHold.begin()
@@ -1030,7 +1031,7 @@ private fun DevicePickerSheet(
             }
             if (state.scanning) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                    NativeCircularProgress(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "扫描中，站到热水器旁边",

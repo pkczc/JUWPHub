@@ -30,10 +30,11 @@ import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.OutlinedButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -103,7 +104,7 @@ fun PowerBankPayScreen(
     // 返回键：网页还能后退就先退网页，退不动才关窗口（与教务导入页同一手势口径）
     BackHandler(enabled = webView?.canGoBack() == true) { webView?.goBack() }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
@@ -112,6 +113,7 @@ fun PowerBankPayScreen(
                 // 让选校园卡的人以为走错了。页面自身的 <title> 是主机名（老形状实测
                 // `mobile.abchina.com/`）或「聚合支付」，拿来当标题只会让人以为进了浏览器。
                 title = { Text("电费支付", maxLines = 1) },
+                miuixTitle = "电费支付",
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "关闭")
@@ -136,9 +138,11 @@ fun PowerBankPayScreen(
                 .padding(padding),
         ) {
             if (progress in 1..99) {
-                LinearProgressIndicator(
+                NativeLinearProgress(
                     progress = { progress / 100f },
                     modifier = Modifier.fillMaxWidth(),
+                    color = ProgressIndicatorDefaults.linearColor,
+                    trackColor = ProgressIndicatorDefaults.linearTrackColor,
                 )
             }
             Box(Modifier.fillMaxSize()) {

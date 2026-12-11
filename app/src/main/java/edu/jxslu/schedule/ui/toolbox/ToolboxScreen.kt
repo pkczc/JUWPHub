@@ -15,7 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -46,13 +46,14 @@ fun ToolboxScreen(
     onOpenWatermark: () -> Unit,
     onOpenStitch: () -> Unit,
 ) {
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 // 钉住版 insets：工具页会拉起相册 / 分享面板这类外部界面
                 // （口径见 ui/common/StableInsets.kt 与 .agents/rules/nav-window.md）
                 windowInsets = pinnedStatusBars(),
                 title = { Text("百宝箱") },
+                miuixTitle = "百宝箱",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -148,7 +148,7 @@ fun QzxyBillScreen(
 private fun RangeRow(selected: BillRange, onSelect: (BillRange) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         BillRange.entries.forEach { item ->
-            FilterChip(
+            NativeFilterChip(
                 selected = item == selected,
                 onClick = { onSelect(item) },
                 label = { Text(item.label) },

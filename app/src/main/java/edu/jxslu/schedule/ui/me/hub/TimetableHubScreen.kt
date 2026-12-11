@@ -19,18 +19,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
+import edu.jxslu.schedule.ui.style.StyleDatePickerDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +48,7 @@ import edu.jxslu.schedule.Graph
 import edu.jxslu.schedule.data.DefaultData
 import edu.jxslu.schedule.ui.common.AppSnackbarHost
 import edu.jxslu.schedule.ui.common.SettingItem
+import edu.jxslu.schedule.ui.NativeFilterChip
 import edu.jxslu.schedule.ui.common.SettingsSection
 import edu.jxslu.schedule.ui.common.SettingsTag
 import edu.jxslu.schedule.ui.common.WheelValueDialog
@@ -103,10 +102,11 @@ fun TimetableHubScreen(
     val totalWeeks = semester?.totalWeeks ?: DefaultData.defaultSemester.totalWeeks
     val targetName = state.timetables.firstOrNull { it.id == state.configTargetId }?.name.orEmpty()
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("课表") },
+                miuixTitle = "课表",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -137,7 +137,7 @@ fun TimetableHubScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     state.timetables.forEach { timetable ->
-                        FilterChip(
+                        NativeFilterChip(
                             selected = timetable.id == state.configTargetId,
                             onClick = { viewModel.selectConfigTarget(timetable.id) },
                             label = {
@@ -195,7 +195,8 @@ fun TimetableHubScreen(
                 LocalDate.parse(startDateText).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
             }.getOrNull(),
         )
-        DatePickerDialog(
+        StyleDatePickerDialog(
+            state = dateState,
             onDismissRequest = { datePickerOpen = false },
             confirmButton = {
                 TextButton(
@@ -217,9 +218,7 @@ fun TimetableHubScreen(
             dismissButton = {
                 TextButton(onClick = { datePickerOpen = false }) { Text("取消") }
             },
-        ) {
-            DatePicker(state = dateState)
-        }
+        )
     }
 
     if (weeksPickerOpen) {

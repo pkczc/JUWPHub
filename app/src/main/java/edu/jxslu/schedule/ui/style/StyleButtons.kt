@@ -29,6 +29,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,6 +50,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixIndication
 import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
+internal val LocalMiuixDialogConfirmButton = staticCompositionLocalOf<Boolean?> { null }
+
 @Composable
 fun Button(
     onClick: () -> Unit,
@@ -58,7 +61,11 @@ fun Button(
     colors: ButtonColors? = null,
     elevation: ButtonElevation? = ButtonDefaults.buttonElevation(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixButtonDefaults.InsideMargin
+    } else {
+        ButtonDefaults.ContentPadding
+    },
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -94,7 +101,11 @@ fun OutlinedButton(
     shape: Shape? = null,
     colors: ButtonColors? = null,
     elevation: ButtonElevation? = null,
-    border: BorderStroke? = ButtonDefaults.outlinedButtonBorder(enabled),
+    border: BorderStroke? = if (LocalUiStyle.current == UiStyle.Miuix) {
+        BorderStroke(1.dp, MiuixTheme.colorScheme.dividerLine)
+    } else {
+        ButtonDefaults.outlinedButtonBorder(enabled)
+    },
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
@@ -130,15 +141,28 @@ fun TextButton(
     colors: ButtonColors? = null,
     elevation: ButtonElevation? = null,
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.TextButtonContentPadding,
+    contentPadding: PaddingValues = if (LocalMiuixDialogConfirmButton.current != null) {
+        MiuixButtonDefaults.InsideMargin
+    } else {
+        ButtonDefaults.TextButtonContentPadding
+    },
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix && interactionSource == null && elevation == null) {
         val scheme = MiuixTheme.colorScheme
-        val resolvedColors = colors ?: ButtonColors(
-            Color.Transparent, scheme.primary, Color.Transparent, scheme.disabledOnSurface,
-        )
+        val resolvedColors = colors ?: when (LocalMiuixDialogConfirmButton.current) {
+            true -> ButtonColors(
+                scheme.primary, scheme.onPrimary, scheme.disabledPrimaryButton, scheme.disabledOnPrimaryButton,
+            )
+            false -> ButtonColors(
+                scheme.secondaryVariant, scheme.onSecondaryVariant,
+                scheme.disabledSecondaryVariant, scheme.disabledOnSecondaryVariant,
+            )
+            null -> ButtonColors(
+                Color.Transparent, scheme.primary, Color.Transparent, scheme.disabledOnSurface,
+            )
+        }
         MiuixButtonContent(onClick, modifier, enabled, shape, resolvedColors, border, contentPadding, content)
     } else {
         MaterialTextButton(
@@ -165,7 +189,11 @@ fun FilledTonalButton(
     colors: ButtonColors? = null,
     elevation: ButtonElevation? = ButtonDefaults.filledTonalButtonElevation(),
     border: BorderStroke? = null,
-    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
+    contentPadding: PaddingValues = if (LocalUiStyle.current == UiStyle.Miuix) {
+        MiuixButtonDefaults.InsideMargin
+    } else {
+        ButtonDefaults.ContentPadding
+    },
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -307,7 +335,7 @@ fun SmallFloatingActionButton(
         ) {
             MiuixFloatingActionButton(
                 onClick = onClick,
-                modifier = modifier.minimumInteractiveComponentSize(),
+                modifier = modifier.minimumInteractiveComponentSize().semantics { role = Role.Button },
                 shape = shape ?: SmoothRoundedCornerShape(MiuixButtonDefaults.CornerRadius),
                 containerColor = containerColor ?: scheme.primary,
                 minWidth = 40.dp,
@@ -332,7 +360,7 @@ fun SmallFloatingActionButton(
 }
 
 @Composable
-private fun miuixIndication(): MiuixIndication {
+internal fun miuixIndication(): MiuixIndication {
     // The inner MaterialTheme supplies ripple to the rest of the app.
     val color = MiuixTheme.colorScheme.onBackground
     return remember(color) { MiuixIndication(color) }

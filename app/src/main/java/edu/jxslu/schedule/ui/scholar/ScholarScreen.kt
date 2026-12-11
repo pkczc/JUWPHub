@@ -29,13 +29,14 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -222,7 +223,7 @@ fun ScholarScreen(onBack: () -> Unit) {
                         )
                         Spacer(Modifier.width(8.dp))
                     }
-                    CircularProgressIndicator(
+                    NativeCircularProgress(
                         modifier = Modifier.padding(end = 14.dp).width(20.dp),
                         strokeWidth = 2.dp,
                     )
@@ -440,7 +441,7 @@ private fun DimensionChips(dimension: ScholarDimension, onPick: (ScholarDimensio
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ScholarDimension.entries.forEach { item ->
-            FilterChip(
+            NativeFilterChip(
                 selected = item == dimension,
                 onClick = { onPick(item) },
                 label = { Text(item.label) },
@@ -472,10 +473,11 @@ private fun TotalsCard(totals: ScholarTotals) {
                 animationSpec = Motion.page(),
                 label = "creditProgress",
             )
-            LinearProgressIndicator(
+            NativeLinearProgress(
                 progress = { animatedRatio },
                 modifier = Modifier.fillMaxWidth().height(6.dp),
-                strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                color = ProgressIndicatorDefaults.linearColor,
+                trackColor = ProgressIndicatorDefaults.linearTrackColor,
             )
             Spacer(Modifier.height(6.dp))
             Text(

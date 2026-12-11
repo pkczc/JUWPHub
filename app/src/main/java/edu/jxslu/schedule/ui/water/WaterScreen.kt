@@ -20,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import edu.jxslu.schedule.ui.style.Button
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,12 +29,12 @@ import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -251,10 +251,11 @@ fun WaterScreen(
     // 根因：迁到 SubpageActivity 独立窗口后没有外层 Scaffold 垫状态栏，
     // windowInsets 归零（嵌 NavHost 时期防双倍空白的老规避）会让顶栏顶进状态栏；
     // 现走 M3 默认——TopAppBar 自行消费状态栏，contentWindowInsets 管住手势条。
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("胖乖生活") },
+                miuixTitle = "胖乖生活",
                 navigationIcon = {
                     // 走 requestBack：流程进行中只提示不退出（见上面那个闸门）
                     IconButton(onClick = requestBack) {
@@ -294,7 +295,7 @@ fun WaterScreen(
             // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
             // busy 只续命——直接接 state.refreshing 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
             val refreshHold = rememberRefreshHold(busy = state.refreshing)
-            PullToRefreshBox(
+            StylePullToRefreshBox(
                 isRefreshing = refreshHold.isRefreshing,
                 onRefresh = {
                     refreshHold.begin()
@@ -747,7 +748,7 @@ private fun DeviceRowItem(state: WaterUiState, onPick: () -> Unit) {
         }
         Spacer(Modifier.width(4.dp))
         if (state.loadingDevices) {
-            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            NativeCircularProgress(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         } else {
             Text(
                 text = if (canPick) "切换 ›" else "处理中",
@@ -1116,7 +1117,7 @@ private fun OrderListSheet(
             Spacer(Modifier.height(4.dp))
             when {
                 serverLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    NativeCircularProgress(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
                     Text(
                         "读取中…",

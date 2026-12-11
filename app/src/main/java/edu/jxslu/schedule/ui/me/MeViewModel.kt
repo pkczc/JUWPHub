@@ -19,6 +19,8 @@ import edu.jxslu.schedule.domain.ScheduleCalculator
 import edu.jxslu.schedule.domain.SemesterConfig
 import edu.jxslu.schedule.domain.StartPage
 import edu.jxslu.schedule.domain.ThemeMode
+import edu.jxslu.schedule.domain.MiuixColorStyle
+import edu.jxslu.schedule.domain.MiuixKeyColor
 import edu.jxslu.schedule.domain.ThemePalette
 import edu.jxslu.schedule.domain.TimeSlot
 import edu.jxslu.schedule.domain.TimeSlotRules
@@ -418,6 +420,34 @@ class MeViewModel(private val repo: ScheduleRepository) : ViewModel() {
 
     fun setUiStyle(style: UiStyle) {
         viewModelScope.launch { repo.setUiStyle(style) }
+    }
+
+    fun setMiuixMonet(value: Boolean) {
+        viewModelScope.launch { repo.setMiuixMonet(value) }
+    }
+
+    fun setMiuixPageScale(percent: Int) {
+        viewModelScope.launch { repo.setMiuixPageScale(percent) }
+    }
+
+    fun setMiuixBlur(value: Boolean) {
+        viewModelScope.launch { repo.setMiuixBlur(value) }
+    }
+
+    fun setMiuixGlass(value: Boolean) {
+        viewModelScope.launch { repo.setMiuixGlass(value) }
+    }
+
+    fun setMiuixKeyColor(value: MiuixKeyColor) {
+        viewModelScope.launch { repo.setMiuixKeyColor(value) }
+    }
+
+    fun setMiuixColorStyle(value: MiuixColorStyle) {
+        viewModelScope.launch { repo.setMiuixColorStyle(value) }
+    }
+
+    fun setMiuixPureBlack(value: Boolean) {
+        viewModelScope.launch { repo.setMiuixPureBlack(value) }
     }
 
     /** 触感反馈开关（全局，写入 DataStore）。 */

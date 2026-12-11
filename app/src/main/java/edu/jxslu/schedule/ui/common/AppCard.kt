@@ -3,6 +3,7 @@ package edu.jxslu.schedule.ui.common
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -24,13 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.ui.nativeCorner
 import edu.jxslu.schedule.ui.style.HorizontalDivider
-import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.ui.theme.Motion
-import edu.jxslu.schedule.domain.UiStyle
+import edu.jxslu.schedule.ui.usesMiuix
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
+import top.yukonga.miuix.kmp.utils.MiuixIndication
 
 /**
  * 全 App「描边卡片」的唯一规格出处（DESIGN §3.2）。
@@ -92,12 +93,8 @@ fun AppCard(
 ) {
     // 触感实例在这里取（与列表行同口径：每行一份 AppHaptics，内部按开关短路）
     val haptics = rememberAppHaptics()
-    val miuix = LocalUiStyle.current == UiStyle.Miuix
-    val shape = if (miuix) {
-        remember { SmoothRoundedCornerShape(MiuixCardDefaults.CornerRadius) }
-    } else {
-        AppCardDefaults.Shape
-    }
+    val miuix = usesMiuix
+    val shape = nativeCorner(AppCardDefaults.Shape, MiuixCardDefaults.CornerRadius)
     val containerColor by animateColorAsState(
         targetValue = if (highlighted && highlightedFill) {
             MaterialTheme.colorScheme.surfaceContainerHigh
@@ -147,6 +144,13 @@ fun AppCard(
                     // 命中区 = 描边内整张卡。有长按才需要它，纯点击走同一入口无行为差
                     @OptIn(ExperimentalFoundationApi::class)
                     Modifier.combinedClickable(
+                        interactionSource = null,
+                        indication = if (miuix) {
+                            val color = MiuixTheme.colorScheme.onSurface
+                            remember(color) { MiuixIndication(color) }
+                        } else {
+                            LocalIndication.current
+                        },
                         enabled = enabled,
                         onClickLabel = onClickLabel,
                         onClick = {

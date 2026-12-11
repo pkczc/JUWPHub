@@ -7,5 +7,7 @@ package edu.jxslu.schedule.domain
 enum class ThemeMode(val label: String) {
     System("跟随系统"),
     Light("浅色"),
-    Dark("深色"),
+    Dark("深色");
+
+    fun isDark(systemDark: Boolean): Boolean = this == Dark || (this == System && systemDark)
 }

@@ -18,11 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import edu.jxslu.schedule.domain.UiStyle
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ChevronRight
+import top.yukonga.miuix.kmp.extra.SuperArrow
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 
 /**
  * 弹层里的一条整宽动作行（图标 + 标题 + 副标题 + 右箭头）。
@@ -37,9 +44,31 @@ fun SheetActionRow(
     subtitle: String,
     onClick: () -> Unit,
 ) {
+    val haptics = rememberAppHaptics()
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        val colors = MiuixTheme.colorScheme
+        val shape = SmoothRoundedCornerShape(16.dp)
+        SuperArrow(
+            title = title,
+            summary = subtitle,
+            modifier = Modifier.clip(shape).background(colors.surface).semantics { onClick(label = title, action = null) },
+            leftAction = {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = colors.onSurface,
+                    modifier = Modifier.padding(end = 12.dp).size(22.dp),
+                )
+            },
+            onClick = {
+                haptics.tap()
+                onClick()
+            },
+        )
+        return
+    }
     val primary = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
-    val haptics = rememberAppHaptics()
     Row(
         modifier = Modifier
             .fillMaxWidth()

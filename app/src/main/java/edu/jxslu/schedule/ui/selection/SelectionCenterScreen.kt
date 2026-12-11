@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.selection
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,20 +20,20 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AssistChip
+import edu.jxslu.schedule.ui.NativeAssistChip
 import edu.jxslu.schedule.ui.style.Button
 import edu.jxslu.schedule.ui.style.DropdownMenu
 import edu.jxslu.schedule.ui.style.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -302,10 +303,11 @@ fun SelectionCenterScreen(onBack: () -> Unit, focusRoundId: String? = null) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("选课中心", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "选课中心",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -479,13 +481,13 @@ fun SelectionCenterScreen(onBack: () -> Unit, focusRoundId: String? = null) {
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                            FilterChip(
+                            NativeFilterChip(
                                 selected = filter.onlySelected,
                                 onClick = { filter = filter.copy(onlySelected = !filter.onlySelected) },
                                 label = { Text("只看已选") },
                             )
                             SelectionCourses.attributes(courses).forEach { attribute ->
-                                FilterChip(
+                                NativeFilterChip(
                                     selected = filter.attribute == attribute,
                                     onClick = {
                                         filter = filter.copy(
@@ -496,7 +498,7 @@ fun SelectionCenterScreen(onBack: () -> Unit, focusRoundId: String? = null) {
                                 )
                             }
                             Box {
-                                AssistChip(
+                                NativeAssistChip(
                                     onClick = { sortMenuOpen = true },
                                     label = { Text("排序：${sortLabel(sort)}") },
                                 )
@@ -676,17 +678,17 @@ private fun SelectionFilterCard(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
+            NativeFilterChip(
                 selected = draft.hideFull,
                 onClick = { onChange(draft.copy(hideFull = !draft.hideFull)) },
                 label = { Text("过滤已满课程") },
             )
-            FilterChip(
+            NativeFilterChip(
                 selected = draft.hideConflict,
                 onClick = { onChange(draft.copy(hideConflict = !draft.hideConflict)) },
                 label = { Text("过滤冲突课程") },
             )
-            FilterChip(
+            NativeFilterChip(
                 selected = draft.hideRestricted,
                 onClick = { onChange(draft.copy(hideRestricted = !draft.hideRestricted)) },
                 label = { Text("过滤限选课程") },
@@ -738,7 +740,7 @@ private fun FilterSelect(
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        FilterChip(
+        NativeFilterChip(
             selected = current != null,
             onClick = { open = true },
             label = { Text(current ?: label) },
@@ -895,9 +897,9 @@ private fun CourseCard(
 /** 小徽标（软底块形态）：预选命中标记等。 */
 @Composable
 private fun Badge(text: String) {
-    Surface(
+    NativeSurface(
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-        shape = MaterialTheme.shapes.small,
+        shape = nativeCorner(MaterialTheme.shapes.small, 8.dp),
         modifier = Modifier.padding(top = 4.dp),
     ) {
         Text(

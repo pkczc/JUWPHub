@@ -7,6 +7,24 @@
     <string name="settings_title">设置</string>
     <string name="appearance_ui_style">界面风格</string>
     <string name="appearance_ui_style_material3">Material 3</string>
+    <string name="appearance_title">外观与交互</string>
+    <string name="appearance_preview_light">浅色</string>
+    <string name="appearance_preview_dark">深色</string>
+    <string name="appearance_follow_system">跟随系统</string>
+    <string name="appearance_miuix_monet">Monet 动态配色</string>
+    <string name="appearance_miuix_monet_summary">从壁纸或强调色生成主题</string>
+    <string name="appearance_miuix_key_color">强调色</string>
+    <string name="appearance_miuix_color_style">配色风格</string>
+    <string name="appearance_miuix_pure_black">纯黑背景</string>
+    <string name="appearance_miuix_pure_black_summary">深色模式下使用纯黑底色</string>
+    <string name="appearance_miuix_interface">界面效果</string>
+    <string name="appearance_miuix_blur">背景模糊</string>
+    <string name="appearance_miuix_blur_summary">模糊外观顶栏和底部导航栏后的内容</string>
+    <string name="appearance_miuix_glass">玻璃效果</string>
+    <string name="appearance_miuix_glass_summary">为外观顶栏和底部导航栏添加玻璃高光</string>
+    <string name="appearance_miuix_page_scale">页面缩放</string>
+    <string name="appearance_miuix_scale_percent">%1$d%%</string>
+    <string name="appearance_builtin_palette">主题配色</string>
     <string name="appearance_ui_style_miuix">Miuix</string>
 
     <!-- 课表小组件（DESIGN §3.6）。label 会作为条目名显示在桌面小组件选择器里。

@@ -41,13 +41,14 @@ import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
 import edu.jxslu.schedule.ui.style.OutlinedButton
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -1123,7 +1124,7 @@ fun JwImportScreen(
     // 独立 Activity 窗口：inset 全部走 M3 默认——TopAppBar 消费状态栏、
     // Scaffold contentWindowInsets 提供底部导航栏 inset（导入按钮区不压手势条）。
     // 此前为「嵌在外层 Scaffold 里」做的双 inset 规避已随窗口拆分一起移除。
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = {
@@ -1625,11 +1626,13 @@ fun JwImportScreen(
                 // 硬件加速 surface 重建在部分机型（MIUI 实测）上表现为
                 // 「课表正常显示闪一下然后全白」。overlay 不占布局，WebView 尺寸恒定。
                 if (progress in 1..99) {
-                    LinearProgressIndicator(
+                    NativeLinearProgress(
                         progress = { progress / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
                             .align(Alignment.TopCenter),
+                        color = ProgressIndicatorDefaults.linearColor,
+                        trackColor = ProgressIndicatorDefaults.linearTrackColor,
                     )
                 }
 
@@ -1668,7 +1671,7 @@ fun JwImportScreen(
             // 评教模式底部没有任何按钮（DESIGN §4.44）：整块不渲染——只留空分支的话，
             // Surface 的高程条与内边距会以一条空带留在页底
             if (mode != JwImportMode.TeachingEval && mode != JwImportMode.Browse) {
-            Surface(tonalElevation = 3.dp, shadowElevation = 4.dp) {
+            NativeSurface(tonalElevation = 3.dp, shadowElevation = 4.dp) {
                 Column(
                     Modifier
                         .fillMaxWidth()

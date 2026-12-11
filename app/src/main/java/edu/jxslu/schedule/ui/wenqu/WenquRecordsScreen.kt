@@ -13,9 +13,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -72,10 +72,11 @@ fun WenquRecordsScreen(onBack: () -> Unit) {
         vm.consumeMessage()
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("志愿服务记录", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "志愿服务记录",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -98,13 +99,13 @@ fun WenquRecordsScreen(onBack: () -> Unit) {
             ) {
                 WenquRecordsSkeleton()
             }
-            return@Scaffold
+            return@NativePageScaffold
         }
 
         // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
         // busy 只续命——直接接 state.refreshing 会让「秒失败 / 逐请求抖动」漏成抽搐回弹。
         val refreshHold = rememberRefreshHold(busy = state.refreshing)
-        PullToRefreshBox(
+        StylePullToRefreshBox(
             // 首屏取数不走下拉指示器（上面已有「正在读取志愿记录」），只有刷新时才转
             isRefreshing = refreshHold.isRefreshing,
             onRefresh = {

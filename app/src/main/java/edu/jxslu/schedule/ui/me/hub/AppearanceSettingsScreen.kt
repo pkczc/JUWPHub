@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,9 +62,13 @@ import edu.jxslu.schedule.ui.common.showNotice
 import edu.jxslu.schedule.ui.me.MeViewModel
 import edu.jxslu.schedule.ui.style.IconButton
 import edu.jxslu.schedule.ui.style.TopAppBar
+import edu.jxslu.schedule.ui.theme.LocalMiuixAppearance
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.domain.UiStyle
+import edu.jxslu.schedule.ui.theme.captureMiuixBackdrop
+import edu.jxslu.schedule.ui.theme.miuixBarSurface
 import edu.jxslu.schedule.ui.theme.paletteSwatch
+import edu.jxslu.schedule.ui.theme.rememberMiuixBackdrop
 import kotlinx.coroutines.launch
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Blur
@@ -74,6 +80,7 @@ import me.rerere.hugeicons.stroke.Star
 import me.rerere.hugeicons.stroke.SwatchBook
 import me.rerere.hugeicons.stroke.TextFont
 import me.rerere.hugeicons.stroke.Vibrate
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 设置 → 应用 → 外观与交互（DESIGN §3.3）。
@@ -91,6 +98,11 @@ fun AppearanceSettingsScreen(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val uiStyle = LocalUiStyle.current
+    val miuix = uiStyle == UiStyle.Miuix
+    val backdrop = rememberMiuixBackdrop()
+    val translucentTopBar = miuix && (backdrop != null || LocalMiuixAppearance.current.glass)
+    val title = stringResource(R.string.appearance_title)
     // 「猜你想用」开关（DESIGN §4.51）：单独一条流，不掺进 displayPrefs 合并模型
     val guessEnabled by viewModel.guessYouWantEnabled.collectAsStateWithLifecycle()
     val haptics = rememberAppHaptics()
@@ -106,7 +118,18 @@ fun AppearanceSettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("外观与交互") },
+                title = { Text(title) },
+                modifier = if (translucentTopBar) {
+                    Modifier.miuixBarSurface(backdrop, MiuixTheme.colorScheme.background)
+                } else Modifier,
+                colors = if (translucentTopBar) {
+                    val contentColor = MiuixTheme.colorScheme.onBackground
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = contentColor,
+                        navigationIconContentColor = contentColor,
+                    )
+                } else null,
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -116,11 +139,19 @@ fun AppearanceSettingsScreen(
         },
         snackbarHost = { AppSnackbarHost(snackbar) },
     ) { padding ->
+        val scrollState = rememberScrollState()
+        val scrollModifier = if (miuix) {
+            Modifier.captureMiuixBackdrop(backdrop)
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(scrollState)
+                .padding(padding)
+        } else {
+            Modifier.padding(padding).verticalScroll(scrollState)
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .then(scrollModifier)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -136,47 +167,53 @@ fun AppearanceSettingsScreen(
                             },
                         )
                     },
-                    selectedIndex = UiStyle.entries.indexOf(LocalUiStyle.current),
+                    selectedIndex = UiStyle.entries.indexOf(uiStyle),
                     onSelect = { index ->
                         haptics.toggle()
                         viewModel.setUiStyle(UiStyle.entries[index])
                     },
                 )
-                SettingChoiceRow(
-                    title = "外观主题",
-                    icon = HugeIcons.Palette,
-                    options = ThemeMode.entries.map { it.label },
-                    selectedIndex = ThemeMode.entries.indexOf(state.themeMode),
-                    onSelect = { index ->
-                        haptics.toggle()
-                        viewModel.setThemeMode(ThemeMode.entries[index])
-                    },
-                )
-                SettingItem(
-                    title = "主题配色",
-                    subtitle = if (state.displayPrefs.dynamicColor) {
-                        "关闭动态取色后生效"
-                    } else {
-                        "内置配色，选中即实时生效"
-                    },
-                    icon = HugeIcons.SwatchBook,
-                    value = state.displayPrefs.themePalette.label,
-                    enabled = !state.displayPrefs.dynamicColor,
-                    onClick = { showPaletteSheet = true },
-                )
+                if (miuix) {
+                    MiuixThemeSettings(state.displayPrefs, viewModel, onShowPalette = { showPaletteSheet = true })
+                } else {
+                    SettingChoiceRow(
+                        title = "外观主题",
+                        icon = HugeIcons.Palette,
+                        options = ThemeMode.entries.map { it.label },
+                        selectedIndex = ThemeMode.entries.indexOf(state.themeMode),
+                        onSelect = { index ->
+                            haptics.toggle()
+                            viewModel.setThemeMode(ThemeMode.entries[index])
+                        },
+                    )
+                    SettingItem(
+                        title = "主题配色",
+                        subtitle = if (state.displayPrefs.dynamicColor) {
+                            "关闭动态取色后生效"
+                        } else {
+                            "内置配色，选中即实时生效"
+                        },
+                        icon = HugeIcons.SwatchBook,
+                        value = state.displayPrefs.themePalette.label,
+                        enabled = !state.displayPrefs.dynamicColor,
+                        onClick = { showPaletteSheet = true },
+                    )
+                }
                 SettingSwitchRow(
                     title = "触感反馈",
                     checked = state.displayPrefs.hapticsEnabled,
                     onCheckedChange = viewModel::setHapticsEnabled,
                     icon = HugeIcons.Vibrate,
                 )
-                SettingSwitchRow(
-                    title = "动态取色",
-                    subtitle = "跟随壁纸配色（Material You）",
-                    checked = state.displayPrefs.dynamicColor,
-                    onCheckedChange = viewModel::setDynamicColor,
-                    icon = HugeIcons.ColorPicker,
-                )
+                if (!miuix) {
+                    SettingSwitchRow(
+                        title = "动态取色",
+                        subtitle = "跟随壁纸配色（Material You）",
+                        checked = state.displayPrefs.dynamicColor,
+                        onCheckedChange = viewModel::setDynamicColor,
+                        icon = HugeIcons.ColorPicker,
+                    )
+                }
                 SettingSwitchRow(
                     title = "固定字体大小",
                     subtitle = "不随系统字体缩放；关闭后跟随系统",
@@ -184,6 +221,10 @@ fun AppearanceSettingsScreen(
                     onCheckedChange = viewModel::setFontScaleLocked,
                     icon = HugeIcons.TextFont,
                 )
+            }
+
+            if (miuix) {
+                MiuixInterfaceSettings(state.displayPrefs.miuixAppearance, viewModel)
             }
 
             SettingsSection(title = "导航与悬浮") {

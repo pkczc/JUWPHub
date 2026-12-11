@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.ai
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -29,12 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.Checkbox
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import edu.jxslu.schedule.ui.NativeSegments
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
@@ -458,7 +457,7 @@ private fun StatsRow(work: AiWorkState) {
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
-                .clip(RoundedCornerShape(7.dp))
+                .clip(nativeCorner(RoundedCornerShape(7.dp), 8.dp))
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                 .padding(horizontal = 8.dp, vertical = 4.dp),
         )
@@ -474,7 +473,7 @@ private fun StatChip(label: String, count: Int, color: Color) {
         fontWeight = FontWeight.Bold,
         color = color,
         modifier = Modifier
-            .clip(RoundedCornerShape(7.dp))
+            .clip(nativeCorner(RoundedCornerShape(7.dp), 8.dp))
             .background(color.copy(alpha = 0.13f))
             .padding(horizontal = 8.dp, vertical = 4.dp),
     )
@@ -722,7 +721,7 @@ internal fun AiReceiptRow(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(nativeCorner(RoundedCornerShape(10.dp), 12.dp))
             .background(
                 if (undone) {
                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
@@ -809,25 +808,19 @@ private fun PreviewBlock(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
             modifier = Modifier.weight(1f),
         )
-        SingleChoiceSegmentedButtonRow {
-            listOf("应用前" to false, "应用后" to true).forEachIndexed { index, (label, after) ->
-                SegmentedButton(
-                    selected = showAfter == after,
-                    onClick = { showAfter = after },
-                    // 不显示选中对勾：选中段自带填充色（与用电面板分段控件同口径）
-                    icon = {},
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                    label = { Text(label, style = MaterialTheme.typography.labelMedium) },
-                    modifier = Modifier.height(36.dp),
-                )
-            }
-        }
+        NativeSegments(
+            labels = listOf("应用前", "应用后"),
+            selectedIndex = if (showAfter) 1 else 0,
+            onSelect = { index -> showAfter = index == 1 },
+            compact = true,
+            miuixEqualWidth = false,
+        )
     }
     if (weeks.size > 1) {
         Spacer(Modifier.height(6.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(weeks) { candidate ->
-                FilterChip(
+                NativeFilterChip(
                     selected = candidate == activeWeek,
                     onClick = { week = candidate },
                     label = { Text("第 $candidate 周", style = MaterialTheme.typography.labelMedium) },
@@ -845,7 +838,7 @@ private fun PreviewBlock(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(nativeCorner(RoundedCornerShape(10.dp), 12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f))
             .padding(8.dp),
     ) {
@@ -952,7 +945,7 @@ private fun AiSoftBlock(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(nativeCorner(RoundedCornerShape(10.dp), 12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
             .padding(horizontal = 11.dp, vertical = 9.dp),
         content = content,

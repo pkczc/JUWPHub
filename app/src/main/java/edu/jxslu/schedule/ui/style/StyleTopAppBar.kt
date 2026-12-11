@@ -2,6 +2,7 @@ package edu.jxslu.schedule.ui.style
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar as MaterialTopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
@@ -23,15 +26,61 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.domain.UiStyle
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
+import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+@ExperimentalMaterial3Api
+@Composable
+fun TopAppBar(
+    title: String,
+    modifier: Modifier = Modifier,
+    navigationIcon: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    expandedHeight: Dp = Dp.Unspecified,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
+    colors: TopAppBarColors? = null,
+    scrollBehavior: TopAppBarScrollBehavior? = null,
+) {
+    TopAppBar(
+        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        modifier = modifier,
+        navigationIcon = navigationIcon,
+        actions = actions,
+        expandedHeight = expandedHeight,
+        windowInsets = windowInsets,
+        colors = colors,
+        scrollBehavior = scrollBehavior,
+        miuixTitle = title,
+    )
+}
+
+@Composable
+fun SectionTitle(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        SmallTitle(
+            text = text,
+            modifier = modifier,
+            textColor = if (color == Color.Unspecified) MiuixTheme.colorScheme.onBackgroundVariant else color,
+            insideMargin = PaddingValues(0.dp),
+        )
+    } else {
+        Text(
+            text = text,
+            modifier = modifier,
+            color = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else color,
+            style = MaterialTheme.typography.titleSmall,
+        )
+    }
+}
 
 @ExperimentalMaterial3Api
 @Composable
@@ -64,20 +113,10 @@ fun TopAppBar(
     val titleColor = colors?.titleContentColor ?: scheme.onBackground
     val height = if (expandedHeight == Dp.Unspecified || expandedHeight == Dp.Infinity) 56.dp else expandedHeight
 
-    // SmallTopAppBar in v0.4.5 takes a String. Keep the caller's interactive and multi-line titles.
+    val plainTitle = miuixTitle?.takeIf { colors == null && expandedHeight == Dp.Unspecified }
+
+    // Miuix 0.4.5 measures both side slots against the full width, which can leave a negative title width.
     MiuixSurface(modifier = modifier.fillMaxWidth(), color = colors?.containerColor ?: scheme.background) {
-        if (miuixTitle != null && colors == null && expandedHeight == Dp.Unspecified) {
-            SmallTopAppBar(
-                title = miuixTitle,
-                modifier = Modifier.windowInsetsPadding(windowInsets),
-                color = Color.Transparent,
-                navigationIcon = navigationIcon,
-                actions = actions,
-                defaultWindowInsetsPadding = false,
-                horizontalPadding = 8.dp,
-            )
-            return@MiuixSurface
-        }
         Layout(
             modifier = Modifier
                 .windowInsetsPadding(windowInsets)
@@ -94,8 +133,13 @@ fun TopAppBar(
                     CompositionLocalProvider(LocalContentColor provides titleColor) {
                         ProvideTextStyle(
                             MiuixTheme.textStyles.title3.copy(color = titleColor, fontWeight = FontWeight.Medium),
-                            content = title,
-                        )
+                        ) {
+                            if (plainTitle == null) {
+                                title()
+                            } else {
+                                Text(plainTitle, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                            }
+                        }
                     }
                 }
                 CompositionLocalProvider(LocalContentColor provides (colors?.actionIconContentColor ?: scheme.onBackground)) {
@@ -109,8 +153,9 @@ fun TopAppBar(
         ) { measurables, constraints ->
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             val navigation = measurables[0].measure(loose)
-            val trailing = measurables[2].measure(loose.copy(maxWidth = loose.maxWidth - navigation.width))
-            val heading = measurables[1].measure(loose.copy(maxWidth = loose.maxWidth - navigation.width - trailing.width))
+            val remaining = loose.offset(horizontal = -navigation.width)
+            val trailing = measurables[2].measure(remaining)
+            val heading = measurables[1].measure(remaining.offset(horizontal = -trailing.width))
             val width = constraints.constrainWidth(navigation.width + heading.width + trailing.width)
             val layoutHeight = constraints.constrainHeight(maxOf(navigation.height, heading.height, trailing.height))
             val titleStart = ((width - heading.width) / 2)

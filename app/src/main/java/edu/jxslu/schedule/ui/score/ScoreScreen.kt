@@ -24,15 +24,13 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import edu.jxslu.schedule.ui.NativePageScaffold
+import edu.jxslu.schedule.ui.NativeSegments
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -154,10 +152,11 @@ fun ScoreScreen(onBack: () -> Unit) {
         }
     }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("成绩查询", style = MaterialTheme.typography.titleMedium) },
+                miuixTitle = "成绩查询",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -271,18 +270,12 @@ fun ScoreScreen(onBack: () -> Unit) {
                 ) {
                     item {
                         AppCard(contentPadding = PaddingValues(12.dp)) {
-                            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                                SegmentedButton(
-                                    selected = !groupByYear,
-                                    onClick = { scope.launch { prefsStore.setScoreGroupByYear(false) } },
-                                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                                ) { Text("按学期") }
-                                SegmentedButton(
-                                    selected = groupByYear,
-                                    onClick = { scope.launch { prefsStore.setScoreGroupByYear(true) } },
-                                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                                ) { Text("按学年") }
-                            }
+                            NativeSegments(
+                                labels = listOf("按学期", "按学年"),
+                                selectedIndex = if (groupByYear) 1 else 0,
+                                onSelect = { index -> scope.launch { prefsStore.setScoreGroupByYear(index == 1) } },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             Spacer(Modifier.height(8.dp))
                             if (groupByYear) {
                                 YearChips(
@@ -404,7 +397,7 @@ private fun GroupChips(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items.forEach { (label, value) ->
-            FilterChip(
+            NativeFilterChip(
                 selected = value == selected,
                 onClick = { onSelect(value) },
                 label = { Text(label) },

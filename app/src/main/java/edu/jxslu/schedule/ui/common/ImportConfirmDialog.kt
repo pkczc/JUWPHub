@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import edu.jxslu.schedule.ui.style.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import edu.jxslu.schedule.ui.style.DropdownMenu
 import edu.jxslu.schedule.ui.style.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedTextField
@@ -145,7 +145,7 @@ fun ImportTargetDialogHost(
                                 )
                                 if (switching) {
                                     Spacer(Modifier.size(8.dp))
-                                    CircularProgressIndicator(
+                                    NativeCircularProgress(
                                         modifier = Modifier.size(14.dp),
                                         strokeWidth = 2.dp,
                                     )
@@ -280,12 +280,12 @@ fun ImportTargetDialogHost(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
+                    NativeFilterChip(
                         selected = !merge,
                         onClick = { merge = false },
                         label = { Text("覆盖") },
                     )
-                    FilterChip(
+                    NativeFilterChip(
                         selected = merge,
                         onClick = { merge = true },
                         label = { Text("合并") },

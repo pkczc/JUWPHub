@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.homework
 
+import edu.jxslu.schedule.ui.nativeCorner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -162,7 +163,7 @@ private fun DueChip(label: String, overdue: Boolean, dimmed: Boolean) {
         maxLines = 1,
         modifier = Modifier
             .alpha(if (dimmed) 0.6f else 1f)
-            .clip(RoundedCornerShape(6.dp))
+            .clip(nativeCorner(RoundedCornerShape(6.dp), 8.dp))
             .background(bg)
             .padding(horizontal = 7.dp, vertical = 4.dp),
     )

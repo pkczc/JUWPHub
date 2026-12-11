@@ -12,12 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import edu.jxslu.schedule.ui.NativeCircularProgress
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
 import androidx.compose.runtime.Composable
@@ -78,10 +78,11 @@ fun CampusCalendarScreen(onBack: () -> Unit) {
     var refreshing by remember { mutableStateOf(false) }
     var viewerOpen by remember { mutableStateOf(false) }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("校历") },
+                miuixTitle = "校历",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "返回")
@@ -125,7 +126,7 @@ fun CampusCalendarScreen(onBack: () -> Unit) {
                         enabled = !refreshing,
                     ) {
                         if (refreshing) {
-                            CircularProgressIndicator(
+                            NativeCircularProgress(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp,
                             )

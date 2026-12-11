@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.wenqu
 
+import edu.jxslu.schedule.ui.nativeCorner
 import android.content.Context
 import android.content.Intent
 import androidx.compose.animation.core.RepeatMode
@@ -23,9 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import edu.jxslu.schedule.ui.style.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.ProgressIndicatorDefaults
+import edu.jxslu.schedule.ui.NativeLinearProgress
+import edu.jxslu.schedule.ui.NativeSurface
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
 import androidx.compose.runtime.Composable
@@ -311,8 +313,9 @@ private fun DashCollapsedPill(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Surface(
-            shape = RoundedCornerShape(999.dp),
+        val shape = nativeCorner(RoundedCornerShape(999.dp), 999.dp)
+        NativeSurface(
+            shape = shape,
             color = MaterialTheme.colorScheme.primaryContainer,
             shadowElevation = 3.dp,
             modifier = Modifier
@@ -402,11 +405,13 @@ private fun WenquPreregDashboardDialog(
                 }
                 if (state.isRunning && state.phase == WenquPreregDashState.Phase.Firing) {
                     Spacer(Modifier.height(10.dp))
-                    LinearProgressIndicator(
+                    NativeLinearProgress(
                         progress = {
                             if (state.maxAttempts > 0) state.attempts / state.maxAttempts.toFloat() else 0f
                         },
                         modifier = Modifier.fillMaxWidth(),
+                        color = ProgressIndicatorDefaults.linearColor,
+                        trackColor = ProgressIndicatorDefaults.linearTrackColor,
                     )
                 }
             }

@@ -17,8 +17,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativeLinearProgress
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
@@ -174,10 +174,11 @@ fun CalendarSettingsScreen(
     // 未授权不禁用同步行：点「同步」本身就是授权入口（运行时申请后续跑）
     val syncEnabled = readiness is SyncReadiness.Ready && !busy
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 title = { Text("日历同步") },
+                miuixTitle = "日历同步",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
@@ -204,7 +205,7 @@ fun CalendarSettingsScreen(
             ) {
                 if (busy) {
                     Spacer(Modifier.height(4.dp))
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    NativeLinearProgress(Modifier.fillMaxWidth())
                     Spacer(Modifier.height(6.dp))
                 }
                 SettingItem(

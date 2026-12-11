@@ -16,17 +16,17 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import edu.jxslu.schedule.ui.style.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
+import edu.jxslu.schedule.ui.NativeFilterChip
 import edu.jxslu.schedule.ui.style.HorizontalDivider
 import androidx.compose.material3.Icon
 import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.ModalBottomSheet
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import edu.jxslu.schedule.ui.style.StylePullToRefreshBox
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -119,11 +119,12 @@ fun StatementScreen(
     val groups = remember(state.records, filter) { state.records.toDayGroups(filter) }
     val windowMonths = viewModel.windowMonths()
 
-    Scaffold(
+    NativePageScaffold(
         snackbarHost = { AppSnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text("消费流水") },
+                miuixTitle = "消费流水",
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(HugeIcons.ArrowLeft01, contentDescription = "返回")
@@ -135,7 +136,7 @@ fun StatementScreen(
         // 指示器驻留口径见 ui/common/RefreshHold.kt（2026-11-05）：点亮只认 onRefresh，
         // busy 只续命。本页「无凭证」路径从不置 syncing，直接接它会让指示器停在阈值位不收。
         val refreshHold = rememberRefreshHold(busy = state.syncing)
-        PullToRefreshBox(
+        StylePullToRefreshBox(
             isRefreshing = refreshHold.isRefreshing,
             onRefresh = {
                 refreshHold.begin()
@@ -423,7 +424,7 @@ private fun AmountBlock(label: String, fen: Long, color: Color) {
 private fun FilterRow(filter: StatementFilter, onSelect: (StatementFilter) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatementFilter.entries.forEach { item ->
-            FilterChip(
+            NativeFilterChip(
                 selected = item == filter,
                 onClick = { onSelect(item) },
                 label = { Text(item.label) },

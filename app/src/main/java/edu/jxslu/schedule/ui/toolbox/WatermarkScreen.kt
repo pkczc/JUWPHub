@@ -21,7 +21,7 @@ import edu.jxslu.schedule.ui.style.IconButton
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.OutlinedButton
 import edu.jxslu.schedule.ui.style.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import edu.jxslu.schedule.ui.NativePageScaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import edu.jxslu.schedule.ui.style.TextButton
@@ -213,11 +213,12 @@ fun WatermarkScreen(onBack: () -> Unit) {
     }
     BackHandler(enabled = busy) { requestBack() }
 
-    Scaffold(
+    NativePageScaffold(
         topBar = {
             TopAppBar(
                 windowInsets = pinnedStatusBars(),
                 title = { Text("图片水印") },
+                miuixTitle = "图片水印",
                 navigationIcon = {
                     IconButton(onClick = requestBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")

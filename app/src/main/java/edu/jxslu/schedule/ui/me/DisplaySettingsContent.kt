@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import edu.jxslu.schedule.ui.style.Slider
@@ -53,6 +52,7 @@ import edu.jxslu.schedule.ui.common.ImageViewerDialog
 import edu.jxslu.schedule.ui.common.InlineNoticeRow
 import edu.jxslu.schedule.ui.common.NoticeTone
 import edu.jxslu.schedule.ui.common.SettingSwitchRow
+import edu.jxslu.schedule.ui.NativeFilterChip
 import edu.jxslu.schedule.ui.common.rememberAppHaptics
 import edu.jxslu.schedule.ui.week.ScheduleBackgroundThumb
 import kotlinx.coroutines.delay
@@ -480,7 +480,7 @@ private fun CourseFilterRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CourseFilter.entries.forEach { option ->
-                FilterChip(
+                NativeFilterChip(
                     selected = option == filter,
                     onClick = {
                         haptics.toggle()
@@ -783,7 +783,7 @@ private fun BackgroundScaleRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BgScale.entries.forEach { option ->
-                FilterChip(
+                NativeFilterChip(
                     selected = option == scale,
                     onClick = {
                         haptics.toggle()
