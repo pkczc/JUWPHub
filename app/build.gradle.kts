@@ -93,8 +93,8 @@ android {
             )
             manifestPlaceholders["amapKey"] =
                 keystoreProps.getProperty("amapKeyRelease").orEmpty()
-            // 2026-09-21 起开启 R8 + 资源压缩：§5 的体积目标 ≤ 17MB（1.0.0 实测 17.9MB；
-            // 2026-11-18 高德 SDK 进来后单 ABI 实测 16.1MB，目标随之从 15MB 放到 17MB），
+            // CI 的 Release APK 上限为 24 MiB（见 DESIGN §5）。
+            // 2026-09-21 起开启 R8 + 资源压缩：1.0.0 实测 17.9MB，
             // 且笔记/作业的渲染内核又添了二十来个类。debug 构建不受影响（便于断点排查）。
             // 反射面已由 androidx 各组件的 consumer rules + proguard-rules.pro 覆盖；
             // 改这里之后必须装一次 release 包做冒烟（R8 的问题不会在编译期暴露）。

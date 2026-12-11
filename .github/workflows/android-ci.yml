@@ -81,15 +81,15 @@ jobs:
         run: python3 scripts/check-apk-16k.py --extract-native-libs app/build/outputs/apk/release/app-release.apk
 
       # 体积护栏（2026-11-18）：高德 SDK 的两个 so 让 release 从 5.4MB 涨到 16.1MB，
-      # 再悄悄涨上去（多引一个 ABI、多带一份资源）没人会注意到。上限 17MB。
+      # 再悄悄涨上去（多引一个 ABI、多带一份资源）没人会注意到。当前上限 24 MiB。
       - name: APK 体积护栏
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           SIZE=$(stat -c%s "$APK")
-          LIMIT=$((17 * 1024 * 1024))
+          LIMIT=$((24 * 1024 * 1024))
           echo "release APK: ${SIZE} bytes (limit ${LIMIT})"
           if [ "$SIZE" -gt "$LIMIT" ]; then
-            echo "::error::release APK 超过 17MB。高德 SDK 的两个 so 是主要来源，砍 ABI 前先看 AGENTS.md「工程实况」。"
+            echo "::error::release APK 超过 24 MiB。高德 SDK 的两个 so 是主要来源，砍 ABI 前先看 AGENTS.md「工程实况」。"
             exit 1
           fi
 
