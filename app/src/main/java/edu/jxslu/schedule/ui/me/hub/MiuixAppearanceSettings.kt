@@ -134,6 +134,7 @@ internal fun MiuixThemeSettings(
     } else {
         SettingItem(
             title = stringResource(R.string.appearance_builtin_palette),
+            subtitle = "",
             value = prefs.themePalette.label,
             onClick = onShowPalette,
         )
@@ -241,7 +242,7 @@ private fun MiuixColorChoice(
     var showPicker by rememberSaveable { mutableStateOf(false) }
     val colors = MiuixTheme.colorScheme
     val haptics = rememberAppHaptics()
-    SettingItem(title = title, value = labels[selectedIndex], onClick = { showPicker = true })
+    SettingItem(title = title, subtitle = "", value = labels[selectedIndex], onClick = { showPicker = true })
     if (showPicker) {
         ImeAwareModalBottomSheet(onDismiss = { showPicker = false }) {
             Text(title, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MiuixTheme.textStyles.title4)
