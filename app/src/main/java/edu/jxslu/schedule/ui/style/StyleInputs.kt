@@ -146,7 +146,7 @@ fun OutlinedTextField(
         val inputColor = textStyle.color.takeOrElse {
             if (enabled) palette.onSurface else palette.disabledOnSurface
         }
-        val labelColor = if (enabled) palette.onSecondaryContainer else palette.disabledOnSurface
+        val labelColor = if (enabled) palette.onSurfaceVariantSummary else palette.disabledOnSurface
         CompositionLocalProvider(LocalContentColor provides labelColor) {
             MiuixTextField(
                 value = value,
@@ -156,13 +156,20 @@ fun OutlinedTextField(
                     .defaultMinSize(OutlinedTextFieldDefaults.MinWidth, OutlinedTextFieldDefaults.MinHeight),
                 label = labelText ?: placeholderText.orEmpty(),
                 labelColor = labelColor,
-                useLabelAsPlaceholder = placeholderText != null,
+                useLabelAsPlaceholder = labelText == null,
                 enabled = enabled,
                 readOnly = readOnly,
                 textStyle = textStyle.copy(color = inputColor),
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
-                leadingIcon = leadingIcon,
+                // 0.4.5 有前置图标时会取消起始内边距，给搜索图标留出与尾部按钮相同的宽度。
+                leadingIcon = leadingIcon?.let { icon ->
+                    @Composable {
+                        Box(Modifier.defaultMinSize(minWidth = 48.dp), contentAlignment = Alignment.Center) {
+                            icon()
+                        }
+                    }
+                },
                 trailingIcon = trailingIcon,
                 singleLine = singleLine,
                 maxLines = maxLines,
@@ -250,6 +257,7 @@ fun OutlinedTextField(
 @Composable
 private fun miuixTextFieldColors(): TextFieldColors {
     val palette = MiuixTheme.colorScheme
+    val hint = palette.onSurfaceVariantSummary
     return OutlinedTextFieldDefaults.colors(
         focusedTextColor = palette.onSurface,
         unfocusedTextColor = palette.onSurface,
@@ -264,11 +272,18 @@ private fun miuixTextFieldColors(): TextFieldColors {
         focusedBorderColor = palette.primary,
         unfocusedBorderColor = Color.Transparent,
         disabledBorderColor = Color.Transparent,
-        focusedLabelColor = palette.onSurfaceSecondary,
-        unfocusedLabelColor = palette.onSurfaceSecondary,
+        focusedLabelColor = palette.primary,
+        unfocusedLabelColor = hint,
         disabledLabelColor = palette.disabledOnSurface,
-        focusedPlaceholderColor = palette.onSurfaceSecondary,
-        unfocusedPlaceholderColor = palette.onSurfaceSecondary,
+        focusedPlaceholderColor = hint,
+        unfocusedPlaceholderColor = hint,
+        disabledPlaceholderColor = palette.disabledOnSurface,
+        focusedLeadingIconColor = hint,
+        unfocusedLeadingIconColor = hint,
+        focusedTrailingIconColor = hint,
+        unfocusedTrailingIconColor = hint,
+        focusedSupportingTextColor = hint,
+        unfocusedSupportingTextColor = hint,
     )
 }
 

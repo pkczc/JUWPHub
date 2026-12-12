@@ -12,6 +12,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -129,7 +130,7 @@ fun AlertDialog(
             containerColor
         }
         CompositionLocalProvider(LocalAbsoluteTonalElevation provides absoluteElevation) {
-            MiuixSurface(shape = shape, color = surfaceColor) {
+            MiuixSurface(shape = shape, color = surfaceColor, border = miuixGlassBorder()) {
                 val insideMargin = SuperDialogDefaults.insideMargin
                 Column(Modifier.padding(horizontal = insideMargin.width, vertical = insideMargin.height)) {
                     if (icon != null) {
@@ -165,21 +166,30 @@ fun AlertDialog(
                             LocalContentColor provides MiuixTheme.colorScheme.primary,
                             LocalTextStyle provides buttonStyle,
                         ) {
-                            FlowRow(
-                                modifier = Modifier.align(Alignment.End),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                if (dismissButton != null) {
-                                    CompositionLocalProvider(
-                                        LocalMiuixDialogConfirmButton provides false,
-                                        content = dismissButton,
-                                    )
+                            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                val gap = 20.dp
+                                // 只约束槽位，避免权重传进更新、问渠弹窗的多按钮 Row。
+                                // 按像素向下取整，奇数宽度也能并排放下两个短按钮。
+                                val slot = if (dismissButton == null) Modifier.fillMaxWidth() else {
+                                    val half = with(LocalDensity.current) {
+                                        ((constraints.maxWidth - gap.roundToPx()).coerceAtLeast(0) / 2).toDp()
+                                    }
+                                    Modifier.widthIn(min = half)
                                 }
-                                CompositionLocalProvider(
-                                    LocalMiuixDialogConfirmButton provides true,
-                                    content = confirmButton,
-                                )
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.End),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    if (dismissButton != null) {
+                                        Box(slot, propagateMinConstraints = true) {
+                                            CompositionLocalProvider(LocalMiuixDialogConfirmButton provides false, content = dismissButton)
+                                        }
+                                    }
+                                    Box(slot, propagateMinConstraints = true) {
+                                        CompositionLocalProvider(LocalMiuixDialogConfirmButton provides true, content = confirmButton)
+                                    }
+                                }
                             }
                         }
                     }
@@ -198,7 +208,7 @@ fun DropdownMenu(
     scrollState: ScrollState = rememberScrollState(),
     properties: PopupProperties = PopupProperties(focusable = true),
     shape: Shape = if (useMiuix) SmoothRoundedCornerShape(16.dp) else MenuDefaults.shape,
-    containerColor: Color = if (useMiuix) MiuixTheme.colorScheme.surface else MenuDefaults.containerColor,
+    containerColor: Color = if (useMiuix) miuixPanelColor else MenuDefaults.containerColor,
     tonalElevation: Dp = MenuDefaults.TonalElevation,
     shadowElevation: Dp = if (useMiuix) 11.dp else MenuDefaults.ShadowElevation,
     border: BorderStroke? = null,
@@ -279,11 +289,12 @@ fun DropdownMenu(
                     MiuixSurface(
                         shape = shape,
                         color = surfaceColor,
-                        border = border,
+                        border = border ?: miuixGlassBorder(),
                         shadowElevation = shadowElevation,
                     ) {
                         Column(
-                            modifier = modifier.width(IntrinsicSize.Max).verticalScroll(scrollState),
+                            modifier = modifier.width(IntrinsicSize.Max).verticalScroll(scrollState)
+                                .padding(vertical = 6.dp),
                             content = content,
                         )
                     }
@@ -335,7 +346,7 @@ fun DropdownMenuItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingIcon != null) {
-            Box(Modifier.defaultMinSize(minWidth = 24.dp)) {
+            Box(Modifier.defaultMinSize(minWidth = 24.dp), contentAlignment = Alignment.Center) {
                 val color = if (enabled) colors.leadingIconColor else colors.disabledLeadingIconColor
                 CompositionLocalProvider(LocalContentColor provides color, content = leadingIcon)
             }
@@ -349,7 +360,7 @@ fun DropdownMenuItem(
             )
         }
         if (trailingIcon != null) {
-            Box(Modifier.defaultMinSize(minWidth = 24.dp)) {
+            Box(Modifier.defaultMinSize(minWidth = 24.dp), contentAlignment = Alignment.Center) {
                 val color = if (enabled) colors.trailingIconColor else colors.disabledTrailingIconColor
                 CompositionLocalProvider(LocalContentColor provides color, content = trailingIcon)
             }

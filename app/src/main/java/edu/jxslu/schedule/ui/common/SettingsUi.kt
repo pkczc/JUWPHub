@@ -40,7 +40,6 @@ import edu.jxslu.schedule.domain.UiStyle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import top.yukonga.miuix.kmp.basic.BasicComponent
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.extra.SuperArrow
@@ -104,11 +103,12 @@ fun SettingsSection(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                 )
             }
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-                content = content,
-            )
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = SettingsRowVerticalPadding),
+                    content = content,
+                )
+            }
         }
         return
     }
@@ -331,12 +331,9 @@ fun SettingItem(
 private fun settingsLeadingIcon(icon: ImageVector?, enabled: Boolean = true): (@Composable () -> Unit)? {
     if (icon == null) return null
     return {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = if (enabled) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.disabledOnSecondaryVariant,
-            modifier = Modifier.padding(end = 14.dp).size(22.dp),
-        )
+        Box(Modifier.padding(end = 12.dp).alpha(if (enabled) 1f else 0.45f)) {
+            SettingsIconBadge(icon)
+        }
     }
 }
 
@@ -346,6 +343,10 @@ private fun settingsLeadingIcon(icon: ImageVector?, enabled: Boolean = true): (@
  */
 @Composable
 fun SettingsIconBadge(icon: ImageVector) {
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        Icon(icon, contentDescription = null, tint = MiuixTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        return
+    }
     Box(
         modifier = Modifier
             .size(34.dp)
@@ -478,10 +479,12 @@ fun SettingChoiceRow(
 /** 分区之间的细分割线（入口列表里的视觉换气）。 */
 @Composable
 fun SettingsDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(
-        modifier = modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        color = MaterialTheme.colorScheme.outlineVariant,
-    )
+    val inset = modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+    if (LocalUiStyle.current == UiStyle.Miuix) {
+        HorizontalDivider(modifier = inset)
+    } else {
+        HorizontalDivider(modifier = inset, color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
 /**

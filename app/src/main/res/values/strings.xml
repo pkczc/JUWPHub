@@ -20,8 +20,8 @@
     <string name="appearance_miuix_interface">界面效果</string>
     <string name="appearance_miuix_blur">背景模糊</string>
     <string name="appearance_miuix_blur_summary">模糊外观顶栏和底部导航栏后的内容</string>
-    <string name="appearance_miuix_glass">玻璃效果</string>
-    <string name="appearance_miuix_glass_summary">为外观顶栏和底部导航栏添加玻璃高光</string>
+    <string name="appearance_miuix_glass">液态玻璃</string>
+    <string name="appearance_miuix_glass_summary">为顶栏和底栏添加高光。开启悬浮导航栏后，可拖动玻璃胶囊切换页面</string>
     <string name="appearance_miuix_page_scale">页面缩放</string>
     <string name="appearance_miuix_scale_percent">%1$d%%</string>
     <string name="appearance_builtin_palette">主题配色</string>

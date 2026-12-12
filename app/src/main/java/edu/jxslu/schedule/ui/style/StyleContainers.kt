@@ -1,5 +1,7 @@
 package edu.jxslu.schedule.ui.style
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.BottomSheetDefaults
@@ -16,20 +18,42 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import edu.jxslu.schedule.domain.UiStyle
+import edu.jxslu.schedule.ui.theme.LocalMiuixAppearance
+import edu.jxslu.schedule.ui.theme.LocalUiStyle
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
 import top.yukonga.miuix.kmp.basic.DividerDefaults as MiuixDividerDefaults
 import top.yukonga.miuix.kmp.basic.HorizontalDivider as MiuixHorizontalDivider
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
+
+// 纯黑模式下页面和卡片同色，改用主题里高一层的容器色。
+internal val miuixPanelColor: Color
+    @Composable get() {
+        val scheme = MiuixTheme.colorScheme
+        return if (scheme.surface == scheme.background) scheme.surfaceContainer else scheme.surface
+    }
+
+@Composable
+internal fun miuixGlassBorder(): BorderStroke? {
+    if (!LocalMiuixAppearance.current.glass) return null
+    return remember {
+        BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.42f), Color.Transparent, Color.White.copy(alpha = 0.12f)),
+            ),
+        )
+    }
+}
 
 @Composable
 internal fun Card(
@@ -40,9 +64,12 @@ internal fun Card(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix) {
-        val background = colors?.containerColor ?: MiuixCardDefaults.DefaultColor()
-        val foreground = colors?.contentColor ?: MiuixTheme.colorScheme.onSurface
-        CompositionLocalProvider(LocalContentColor provides foreground) {
+        val scheme = MiuixTheme.colorScheme
+        val background = colors?.containerColor?.takeUnless { it == scheme.surface } ?: miuixPanelColor
+        CompositionLocalProvider(
+            LocalContentColor provides (colors?.contentColor ?: scheme.onSurface),
+            LocalIndication provides miuixIndication(),
+        ) {
             if (shape == null) {
                 MiuixCard(modifier, background, content = content)
             } else {
@@ -108,7 +135,7 @@ internal fun ModalBottomSheet(
         modifier = modifier,
         sheetState = sheetState,
         shape = SmoothRoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
-        containerColor = palette.surface,
+        containerColor = miuixPanelColor,
         contentColor = palette.onSurface,
         tonalElevation = 0.dp,
         scrimColor = palette.windowDimming,

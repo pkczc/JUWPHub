@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui.style
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +22,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +39,8 @@ import edu.jxslu.schedule.domain.UiStyle
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+internal val LocalMiuixBarIconBorder = compositionLocalOf<BorderStroke?> { null }
 
 @ExperimentalMaterial3Api
 @Composable
@@ -110,6 +114,7 @@ fun TopAppBar(
     }
 
     val scheme = MiuixTheme.colorScheme
+    val iconBorder = miuixGlassBorder()
     val titleColor = colors?.titleContentColor ?: scheme.onBackground
     val height = if (expandedHeight == Dp.Unspecified || expandedHeight == Dp.Infinity) 56.dp else expandedHeight
 
@@ -125,6 +130,7 @@ fun TopAppBar(
             content = {
                 Box {
                     CompositionLocalProvider(
+                        LocalMiuixBarIconBorder provides iconBorder,
                         LocalContentColor provides (colors?.navigationIconContentColor ?: scheme.onBackground),
                         content = navigationIcon,
                     )
@@ -142,7 +148,10 @@ fun TopAppBar(
                         }
                     }
                 }
-                CompositionLocalProvider(LocalContentColor provides (colors?.actionIconContentColor ?: scheme.onBackground)) {
+                CompositionLocalProvider(
+                    LocalMiuixBarIconBorder provides iconBorder,
+                    LocalContentColor provides (colors?.actionIconContentColor ?: scheme.onBackground),
+                ) {
                     Row(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,

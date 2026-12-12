@@ -1,5 +1,6 @@
 package edu.jxslu.schedule.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,6 +34,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,15 +43,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import edu.jxslu.schedule.domain.UiStyle
 import edu.jxslu.schedule.ui.theme.LocalUiStyle
+import edu.jxslu.schedule.ui.theme.Motion
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults as MiuixProgressDefaults
 import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 import top.yukonga.miuix.kmp.basic.Surface as MiuixSurface
+import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.MiuixIndication
 import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
@@ -186,7 +191,8 @@ internal fun NativeSegments(
     miuixMinHeight: Dp = 32.dp,
 ) {
     if (usesMiuix) {
-        val shape = remember { SmoothRoundedCornerShape(12.dp) }
+        // TabRowWithContour 按屏幕宽度分配标签。沿用父布局的宽度，兼容卡片和紧凑工具栏。
+        val shape = remember { SmoothRoundedCornerShape(TabRowDefaults.TabRowWithContourCornerRadius + 3.dp) }
         Row(
             modifier = modifier
                 .clip(shape)
@@ -202,7 +208,9 @@ internal fun NativeSegments(
                     modifier = if (miuixEqualWidth) Modifier.weight(1f) else Modifier,
                     grouped = true,
                     minHeight = miuixMinHeight,
-                ) { Text(label) }
+                ) {
+                    Text(label, fontWeight = if (selectedIndex == index) FontWeight.Bold else FontWeight.Normal)
+                }
             }
         }
     } else {
@@ -240,7 +248,10 @@ private fun MiuixChoice(
     label: @Composable () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
-    val shape = remember { SmoothRoundedCornerShape(9.dp) }
+    val shape = remember(grouped) {
+        val radius = if (grouped) TabRowDefaults.TabRowWithContourCornerRadius else TabRowDefaults.TabRowCornerRadius
+        SmoothRoundedCornerShape(radius)
+    }
     val interaction = remember { MutableInteractionSource() }
     val indication = remember(colors.onSurface) { MiuixIndication(colors.onSurface) }
     val click = if (selected == null) {
@@ -261,13 +272,18 @@ private fun MiuixChoice(
             onClick = onClick,
         )
     }
-    val fill = when {
-        selected == true -> colors.primaryContainer
-        grouped -> Color.Transparent
-        else -> colors.surfaceContainer
-    }
+    val fill by animateColorAsState(
+        targetValue = when {
+            grouped && selected == true -> colors.surface
+            selected == true -> colors.primaryContainer
+            else -> colors.surfaceContainer
+        },
+        animationSpec = Motion.state(),
+        label = "MiuixChoice",
+    )
     val foreground = when {
         !enabled -> colors.disabledOnSurface
+        grouped -> if (selected == true) colors.onSurface else colors.onSurfaceVariantSummary
         selected == true -> colors.onPrimaryContainer
         else -> colors.onSurface
     }

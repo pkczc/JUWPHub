@@ -2,6 +2,7 @@ package edu.jxslu.schedule.ui.style
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button as MaterialButton
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
@@ -20,6 +22,7 @@ import androidx.compose.material3.IconButton as MaterialIconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton as MaterialOutlinedButton
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
@@ -32,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
@@ -53,6 +57,14 @@ import top.yukonga.miuix.kmp.utils.SmoothRoundedCornerShape
 internal val LocalMiuixDialogConfirmButton = staticCompositionLocalOf<Boolean?> { null }
 
 @Composable
+private fun primaryButtonColors(): ButtonColors {
+    val scheme = MiuixTheme.colorScheme
+    return ButtonColors(
+        scheme.primary, scheme.onPrimary, scheme.disabledPrimaryButton, scheme.disabledOnPrimaryButton,
+    )
+}
+
+@Composable
 fun Button(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -72,10 +84,7 @@ fun Button(
     if (LocalUiStyle.current == UiStyle.Miuix && interactionSource == null &&
         (elevation == null || elevation == ButtonDefaults.buttonElevation())
     ) {
-        val scheme = MiuixTheme.colorScheme
-        val resolvedColors = colors ?: ButtonColors(
-            scheme.primary, scheme.onPrimary, scheme.disabledPrimaryButton, scheme.disabledOnPrimaryButton,
-        )
+        val resolvedColors = colors ?: primaryButtonColors()
         MiuixButtonContent(onClick, modifier, enabled, shape, resolvedColors, border, contentPadding, content)
     } else {
         MaterialButton(
@@ -151,15 +160,19 @@ fun TextButton(
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix && interactionSource == null && elevation == null) {
         val scheme = MiuixTheme.colorScheme
-        val resolvedColors = colors ?: when (LocalMiuixDialogConfirmButton.current) {
-            true -> ButtonColors(
-                scheme.primary, scheme.onPrimary, scheme.disabledPrimaryButton, scheme.disabledOnPrimaryButton,
-            )
-            false -> ButtonColors(
+        val confirm = LocalMiuixDialogConfirmButton.current
+        val material = MaterialTheme.colorScheme
+        // AppConfirmDialog 通过透明文字按钮传递普通 / 危险操作的语义色。
+        val resolvedColors = when {
+            confirm == true && colors?.containerColor == Color.Transparent && colors.contentColor == material.error ->
+                ButtonColors(material.error, material.onError, scheme.disabledSecondaryVariant, colors.disabledContentColor)
+            confirm == true && (colors == null || colors == ButtonDefaults.textButtonColors()) -> primaryButtonColors()
+            colors != null -> colors
+            confirm == false -> ButtonColors(
                 scheme.secondaryVariant, scheme.onSecondaryVariant,
                 scheme.disabledSecondaryVariant, scheme.disabledOnSecondaryVariant,
             )
-            null -> ButtonColors(
+            else -> ButtonColors(
                 Color.Transparent, scheme.primary, Color.Transparent, scheme.disabledOnSurface,
             )
         }
@@ -287,15 +300,20 @@ fun IconButton(
 ) {
     if (LocalUiStyle.current == UiStyle.Miuix && interactionSource == null) {
         val foreground = if (enabled) colors.contentColor else colors.disabledContentColor
+        val background = if (enabled) colors.containerColor else colors.disabledContainerColor
+        val edge = LocalMiuixBarIconBorder.current?.takeIf { background == Color.Transparent }
+        val target = modifier.minimumInteractiveComponentSize()
         CompositionLocalProvider(
             LocalContentColor provides foreground,
             LocalIndication provides miuixIndication(),
         ) {
             MiuixIconButton(
                 onClick = onClick,
-                modifier = modifier.minimumInteractiveComponentSize(),
+                modifier = if (edge == null) target else target
+                    .shadow(2.dp, CircleShape, clip = false)
+                    .border(edge, CircleShape),
                 enabled = enabled,
-                backgroundColor = if (enabled) colors.containerColor else colors.disabledContainerColor,
+                backgroundColor = if (edge == null) background else miuixPanelColor.copy(alpha = 0.82f),
                 content = content,
             )
         }

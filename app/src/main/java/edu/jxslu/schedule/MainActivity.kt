@@ -1289,7 +1289,7 @@ internal fun JuwApp(
     // shellPrefs 流仍订阅着背景图/底栏开关等运行时可变项，别顺手把这里改回它。
     val floatingNavBar = floatingNavBarEffective ?: resolveFloatingNavBarBlocking()
         .also { floatingNavBarEffective = it }
-    val navBackdrop = rememberMiuixBackdrop()
+    val navBackdrop = rememberMiuixBackdrop(floating = floatingNavBar)
 
     // 启动页（DESIGN §3.3）：按窗口读死一次（见 resolveStartRouteBlocking 的 KDoc）——
     // NavHost 的 startDestination 中途变会把用户弹回起点，改完由设置页提示重启生效。
