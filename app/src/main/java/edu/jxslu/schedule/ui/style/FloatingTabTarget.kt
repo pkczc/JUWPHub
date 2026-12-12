@@ -1,12 +1,16 @@
 package edu.jxslu.schedule.ui.style
 
-// 以标签中心为整数坐标，边缘只允许少量弹性位移，松手取整仍落在首尾项。
-internal fun floatingTabPosition(x: Float, width: Int, count: Int, rtl: Boolean): Float? {
+// 按下时只确定所在标签，避免从标签边缘起拖时轻微移动就切页。
+internal fun floatingTabIndex(x: Float, width: Int, count: Int, rtl: Boolean): Int? {
     if (width <= 0 || count <= 0 || !x.isFinite()) return null
     val logicalX = if (rtl) width - x else x
-    val position = logicalX / (width.toFloat() / count) - 0.5f
-    val bounded = position.coerceIn(0f, count - 1f)
-    return bounded + (position - bounded).coerceIn(-1f, 1f) * 0.05f
+    return (logicalX / (width.toFloat() / count)).toInt().coerceIn(0, count - 1)
+}
+
+internal fun dragFloatingTab(position: Float, deltaX: Float, width: Int, count: Int, rtl: Boolean): Float? {
+    if (width <= 0 || count <= 0 || !position.isFinite() || !deltaX.isFinite()) return null
+    val logicalDelta = if (rtl) -deltaX else deltaX
+    return (position + logicalDelta / (width.toFloat() / count)).coerceIn(0f, count - 1f)
 }
 
 internal fun floatingTabTarget(index: Int, selectedIndex: Int, count: Int, dragged: Boolean): Int? =

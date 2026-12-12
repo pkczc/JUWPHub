@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -86,12 +87,18 @@ internal fun Modifier.miuixBarSurface(
         }
 }
 
-// 底板和滑块各自只采样页面层，不能把导航栏自身录回背景。
+internal fun DrawScope.drawMiuixBackdrop(backdrop: MiuixBackdrop, target: LayoutCoordinates?) {
+    val source = backdrop.coordinates
+    if (target?.isAttached != true || source?.isAttached != true) return
+    val offset = source.localPositionOf(target, Offset.Zero)
+    translate(-offset.x, -offset.y) { drawLayer(backdrop.content) }
+}
+
+// 底板只采样页面层，滑块另行复用底板和标签，不能把导航栏自身录回背景。
 @Composable
 internal fun Modifier.miuixBackdropLayer(
     backdrop: MiuixBackdrop?,
     padding: Dp,
-    alpha: () -> Float = { 1f },
     effect: CacheDrawScope.(margin: Float) -> RenderEffect,
 ): Modifier {
     if (backdrop == null) return this
@@ -103,15 +110,9 @@ internal fun Modifier.miuixBackdropLayer(
             val layerSize = IntSize(size.width.roundToInt() + 2 * margin, size.height.roundToInt() + 2 * margin)
             layer.renderEffect = effect(margin.toFloat())
             onDrawBehind {
-                val opacity = alpha()
-                if (opacity <= 0f || size.isEmpty()) return@onDrawBehind
-                val target = coordinates.value
-                val source = backdrop.coordinates
-                if (target?.isAttached != true || source?.isAttached != true) return@onDrawBehind
-                val offset = source.localPositionOf(target, Offset.Zero)
-                layer.alpha = opacity
+                if (size.isEmpty()) return@onDrawBehind
                 layer.record(size = layerSize) {
-                    translate(margin - offset.x, margin - offset.y) { drawLayer(backdrop.content) }
+                    translate(margin.toFloat(), margin.toFloat()) { drawMiuixBackdrop(backdrop, coordinates.value) }
                 }
                 translate(-margin.toFloat(), -margin.toFloat()) { drawLayer(layer) }
             }
