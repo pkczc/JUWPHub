@@ -44,7 +44,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # 依赖与 wrapper 缓存：Public repo 免 secrets，Gradle 8.11.1 wrapper 直接可用
+      # 依赖与 wrapper 缓存
       - uses: gradle/actions/setup-gradle@v4
 
       # shell: pwsh —— 脚本是 .ps1，ubuntu-latest 自带 pwsh 7。
@@ -60,15 +60,48 @@ jobs:
       - name: 组装 Debug APK
         run: ./gradlew :app:assembleDebug
 
+      # 只给主仓库 main 的测试包重签。PR 和其他分支沿用 runner 的临时签名。
+      - name: 使用固定 Debug 签名
+        id: sign
+        if: github.repository == 'pkczc/JUWPHub' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_STORE_PASSWORD: ${{ secrets.DEBUG_STORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          : "${DEBUG_KEYSTORE_BASE64:?缺少 DEBUG_KEYSTORE_BASE64}"
+          : "${DEBUG_STORE_PASSWORD:?缺少 DEBUG_STORE_PASSWORD}"
+          store=$(mktemp "$RUNNER_TEMP/juwphub-debug.XXXXXX")
+          trap 'rm -f "$store"' EXIT
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$store"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$signer" sign --ks "$store" --ks-key-alias androiddebugkey \
+            --ks-pass env:DEBUG_STORE_PASSWORD --key-pass env:DEBUG_STORE_PASSWORD "$apk"
+          "$signer" verify --print-certs "$apk"
+
       # 两处校验的解压模式对应 app/build.gradle.kts 的 useLegacyPackaging。
       - name: 校验 Debug APK 的 16 KB 对齐
         run: python3 scripts/check-apk-16k.py --extract-native-libs app/build/outputs/apk/debug/app-debug.apk
 
+      - name: 生成 Debug 包名
+        id: package
+        shell: bash
+        run: |
+          name="JUWPHub-debug"
+          if [[ "${{ steps.sign.outcome }}" == "skipped" ]]; then
+            name="$name-temp"
+          fi
+          name="$name-$GITHUB_RUN_NUMBER-${GITHUB_SHA:0:7}"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/$name.apk"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
       - name: 上传真机测试 APK
         uses: actions/upload-artifact@v4
         with:
-          name: JUWPHub-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.package.outputs.name }}.apk
           if-no-files-found: error
           retention-days: 7
 
