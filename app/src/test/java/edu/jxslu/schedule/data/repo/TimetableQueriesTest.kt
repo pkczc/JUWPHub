@@ -3,6 +3,7 @@ package edu.jxslu.schedule.data.repo
 import edu.jxslu.schedule.data.local.CourseColorRow
 import edu.jxslu.schedule.data.local.CourseColorUpdate
 import edu.jxslu.schedule.data.local.TimetableCandidateRow
+import edu.jxslu.schedule.data.local.TimetableKey
 import edu.jxslu.schedule.domain.CurrentTimetableRules
 import edu.jxslu.schedule.domain.ScheduleCalculator
 import java.time.LocalDate
@@ -11,6 +12,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimetableQueriesTest {
+    @Test
+    fun `未设置时先找默认课表而失效的选择回退到排序首张`() {
+        val first = TimetableKey(7, "2026-2027-2")
+        val default = TimetableKey(1, "2026-2027-1")
+        val manual = TimetableKey(4, null)
+        val keys = listOf(first, default, manual)
+        assertEquals(default, resolveTimetable(keys, null))
+        assertEquals(first, resolveTimetable(keys, 99))
+        assertEquals(manual, resolveTimetable(keys, 4))
+        assertEquals(first, resolveTimetable(listOf(first), null))
+    }
+
+    @Test
+    fun `空库仍返回默认编号且同一课表更新学期后不沿用旧学期`() {
+        assertEquals(TimetableKey(1, null), resolveTimetable(emptyList(), 7))
+        val original = TimetableKey(7, "2026-2027-1")
+        val updated = original.copy(term = "2026-2027-2")
+        assertEquals(original, resolveTimetable(listOf(original), 7))
+        assertEquals(updated, resolveTimetable(listOf(updated), 7))
+    }
+
     @Test
     fun `同名取首条判断撞色且只改有改善的那张表`() {
         val rows = listOf(

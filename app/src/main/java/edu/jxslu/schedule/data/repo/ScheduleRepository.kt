@@ -17,6 +17,7 @@ import edu.jxslu.schedule.data.local.SemesterConfigEntity
 import edu.jxslu.schedule.data.local.TextbookEntity
 import edu.jxslu.schedule.data.local.TimeSlotEntity
 import edu.jxslu.schedule.data.local.TimetableEntity
+import edu.jxslu.schedule.data.local.TimetableKey
 import edu.jxslu.schedule.data.prefs.DisplayPrefs
 import edu.jxslu.schedule.data.prefs.DisplayPrefsStore
 import edu.jxslu.schedule.data.prefs.ReminderKeyKind
@@ -144,17 +145,13 @@ class ScheduleRepository(
     val timetables: Flow<List<Timetable>> =
         db.timetableDao().observeAll().map { list -> list.map { it.toDomain() } }
 
-    /**
-     * 当前课表的**已解析** id：存储值失效（被删/未设置）时回退到第一张。
-     * 直接暴露解析后的值，调用方不用各自处理「指向已删除课表」的脏状态。
-     */
-    val currentTimetableId: Flow<Long> = combine(
-        db.timetableDao().observeAll(),
-        prefs.currentTimetableId,
-    ) { list, stored ->
-        val id = stored ?: 1L
-        if (list.any { it.id == id }) id else list.firstOrNull()?.id ?: 1L
-    }.distinctUntilChanged()
+    private val currentTimetable = combine(
+        db.timetableDao().observeKeys(),
+        prefs.currentTimetableId.distinctUntilChanged(),
+        ::resolveTimetable,
+    )
+
+    val currentTimetableId: Flow<Long> = currentTimetable.map { it.id }.distinctUntilChanged()
 
     // ------------------------------------------------------------------
     // 当前课表的数据流（换课表即换内容）
@@ -1108,15 +1105,8 @@ class ScheduleRepository(
         }
     }
 
-    /**
-     * 当前课表的学期号流（教材查询的钥匙）；没课表 / 没写过 term 时 null。
-     * 教材的两条读路径（[textbooksFor] 按课查 / [textbookTitlesByCourse] 整学期映射）
-     * 共用这一份推导，改学期口径只动这里。
-     */
-    private val currentTermFlow: Flow<String?> =
-        combine(currentTimetableId, db.timetableDao().observeAll()) { id, list ->
-            list.firstOrNull { it.id == id }?.term
-        }.distinctUntilChanged()
+    // 同一课表导入新学期时 id 不变，学期号需独立去重。
+    private val currentTermFlow = currentTimetable.map { it.term }.distinctUntilChanged()
 
     /**
      * 某门课在**当前课表学期**下的教材流。课表没有学期号（旧数据/手工建表）时永远给空——
@@ -1143,14 +1133,8 @@ class ScheduleRepository(
     @OptIn(ExperimentalCoroutinesApi::class)
     val textbookTitlesByCourse: Flow<Map<String, List<String>>> =
         currentTermFlow.flatMapLatest { term ->
-            if (term.isNullOrBlank()) {
-                flowOf(emptyMap())
-            } else {
-                db.textbookDao().observeForTerm(term).map { list ->
-                    list.map { it.toDomain() }
-                        .groupBy(keySelector = { it.courseName }, valueTransform = { it.title })
-                }
-            }
+            if (term.isNullOrBlank()) flowOf(emptyMap())
+            else db.textbookDao().observeTitlesByCourse(term)
         }.distinctUntilChanged()
 
     /**
@@ -1171,19 +1155,12 @@ class ScheduleRepository(
             }
         }
 
-    /**
-     * 当前课表的学期号（一次性读，教材查询的钥匙）；没课表 / 没写过 term 时 null。
-     *
-     * 教材原本只在导入路径上用到 term，冷启动补抓（[TextbookSync.backfillIfMissing]，
-     * 2026-10-06）需要在没有导入动作时也拿到它。与流版 [currentTermFlow] 同语义：
-     * 流版给订阅方，这版给挂起调用点，两处别各写一份推导。
-     */
+    /** 一次性读与教材订阅共用同一学期来源。手建课表的空学期号视为未设置。 */
     suspend fun currentTerm(): String? =
-        db.timetableDao().getById(currentTimetableId.first())?.term?.takeIf { it.isNotBlank() }
+        currentTermFlow.first()?.takeIf { it.isNotBlank() }
 
     /** 该学期有没有教材数据（[TextbookSync.backfillIfMissing] 的判据，2026-10-06）。 */
-    suspend fun hasTextbooksFor(term: String): Boolean =
-        db.textbookDao().getForTerm(term).isNotEmpty()
+    suspend fun hasTextbooksFor(term: String): Boolean = db.textbookDao().hasForTerm(term)
 
     // ------------------------------------------------------------------
     // 日期覆盖（调休 / 停课，DESIGN §4.40，2026-10-06）
@@ -1195,6 +1172,17 @@ class ScheduleRepository(
     @OptIn(ExperimentalCoroutinesApi::class)
     val overrides: Flow<List<ScheduleOverride>> = currentTimetableId.flatMapLatest { id ->
         db.dateOverrideDao().observeForTimetable(id).map { list -> list.map { it.toDomain() } }
+    }
+
+    /** 一次读取只解析一次当前课表，避免切表时拼出两个学期的数据。 */
+    internal suspend fun currentSchedule(): ScheduleSnapshot {
+        val id = currentTimetableId.first()
+        return ScheduleSnapshot(
+            semester = semesterFor(id),
+            slots = db.timeSlotDao().getForTimetable(id).map { it.toDomain() },
+            courses = getTimetableCourses(id),
+            overrides = overridesFor(id),
+        )
     }
 
     /** 非 Flow 读（导出、提醒排期这类一次性快照）。 */
@@ -2009,6 +1997,17 @@ data class AppShellPrefs(
     val bgImageBlur: Float = 0f,
     val bgImageScale: BgScale = BgScale.Fill,
 )
+
+internal data class ScheduleSnapshot(
+    val semester: SemesterConfig?,
+    val slots: List<TimeSlot>,
+    val courses: List<Course>,
+    val overrides: List<ScheduleOverride>,
+)
+
+/** 未选过先找默认表 1，已删除的选择按 sortOrder、id 回退到第一张。 */
+internal fun resolveTimetable(keys: List<TimetableKey>, stored: Long?): TimetableKey =
+    keys.firstOrNull { it.id == (stored ?: 1L) } ?: keys.firstOrNull() ?: TimetableKey(1L, null)
 
 /** 旧色板扩容后逐表检查。只有按课名重排能减少撞色时，才更新该表有变化的行。 */
 internal fun courseColorChanges(rows: List<CourseColorRow>): List<CourseColorUpdate> {

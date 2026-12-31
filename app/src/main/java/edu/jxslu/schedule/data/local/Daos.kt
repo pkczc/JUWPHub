@@ -17,6 +17,8 @@ data class CourseColorRow(val id: Long, val timetableId: Long, val name: String,
 
 data class CourseColorUpdate(val id: Long, val colorIndex: Int)
 
+data class TimetableKey(val id: Long, val term: String?)
+
 data class TimetableCandidateRow(
     val timetableId: Long,
     val term: String?,
@@ -100,6 +102,9 @@ interface CourseDao {
 
 @Dao
 interface TimetableDao {
+    @Query("SELECT id, term FROM timetables ORDER BY sortOrder, id")
+    fun observeKeys(): Flow<List<TimetableKey>>
+
     @Query("SELECT * FROM timetables ORDER BY sortOrder, id")
     fun observeAll(): Flow<List<TimetableEntity>>
 
@@ -353,10 +358,17 @@ interface TextbookDao {
     )
     fun observeForCourse(term: String, courseName: String): Flow<List<TextbookEntity>>
 
-    @Query("SELECT * FROM textbooks WHERE term = :term ORDER BY courseName, id")
-    suspend fun getForTerm(term: String): List<TextbookEntity>
+    @Query("SELECT EXISTS(SELECT 1 FROM textbooks WHERE term = :term)")
+    suspend fun hasForTerm(term: String): Boolean
 
-    /** 整学期教材的订阅流（今日页卡片显示教材名的数据源，按课程名分组后取书名）。 */
+    /** 今日页只需要书名。同一课程的多本教材按入库顺序保留，包括重名书。 */
+    @Query("SELECT courseName, title FROM textbooks WHERE term = :term ORDER BY courseName, id")
+    fun observeTitlesByCourse(term: String): Flow<Map<
+        @MapColumn(columnName = "courseName") String,
+        List<@MapColumn(columnName = "title") String>,
+    >>
+
+    /** 教材页需要完整书目信息。 */
     @Query("SELECT * FROM textbooks WHERE term = :term ORDER BY courseName, id")
     fun observeForTerm(term: String): Flow<List<TextbookEntity>>
 
