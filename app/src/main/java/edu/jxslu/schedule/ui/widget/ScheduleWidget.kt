@@ -125,16 +125,12 @@ internal object WidgetSnapshotStore {
     @Composable
     fun read(): WidgetSnapshot? = WidgetSnapshotCodec.decode(currentState(SnapshotKey))
 
-    /** 算一份当前时刻的快照（Room 三路 + now + 本周网格）。 */
+    /** 按当前课表和时刻计算今日内容与本周网格。 */
     private suspend fun computeSnapshot(context: Context): WidgetSnapshot {
         val repo = Graph.repository(context)
         // widget 可能先于任何界面被拉起（桌面重启、系统重启），这里自负初始化
         repo.ensureDefaults()
-        val semester = repo.semester.first()
-        val slots = repo.timeSlots.first()
-        val courses = repo.courses.first()
-        // 日期覆盖（调休 / 停课，§4.40）：小组件与今日页必须同一口径
-        val overrides = repo.overridesFor()
+        val (semester, slots, courses, overrides) = repo.currentSchedule()
         val prefs = repo.displayPrefs.first()
         val today = LocalDate.now()
         val now = LocalTimeLike.now()

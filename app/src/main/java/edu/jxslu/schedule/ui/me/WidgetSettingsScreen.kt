@@ -483,10 +483,7 @@ private fun rememberPreviewSnapshot(): State<WidgetSnapshot?> {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 snapshot.value = runCatching {
-                    val semester = repo.semester.first()
-                    val slots = repo.timeSlots.first()
-                    val courses = repo.courses.first()
-                    val overrides = repo.overridesFor()
+                    val (semester, slots, courses, overrides) = repo.currentSchedule()
                     val prefs = repo.displayPrefs.first()
                     val today = LocalDate.now()
                     val now = LocalTimeLike.now()

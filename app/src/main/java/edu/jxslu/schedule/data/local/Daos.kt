@@ -3,11 +3,35 @@ package edu.jxslu.schedule.data.local
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.MapColumn
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
+import edu.jxslu.schedule.domain.CurrentTimetableRules
 import edu.jxslu.schedule.domain.HomeworkCourseGroup
 import edu.jxslu.schedule.domain.NoteCourseGroup
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+data class CourseColorRow(val id: Long, val timetableId: Long, val name: String, val colorIndex: Int)
+
+data class CourseColorUpdate(val id: Long, val colorIndex: Int)
+
+data class TimetableKey(val id: Long, val term: String?)
+
+data class TimetableCandidateRow(
+    val timetableId: Long,
+    val term: String?,
+    val startDate: String?,
+    val totalWeeks: Int?,
+) {
+    fun toCandidate() = CurrentTimetableRules.Candidate(
+        timetableId = timetableId,
+        term = term,
+        startDate = startDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        totalWeeks = totalWeeks ?: 0,
+    )
+}
 
 /**
  * v3 起所有课表数据的查询都按 timetableId 过滤（DESIGN §4.9）：
@@ -20,6 +44,22 @@ interface CourseDao {
 
     @Query("SELECT * FROM courses WHERE timetableId = :timetableId ORDER BY day, startSection, name")
     suspend fun getForTimetable(timetableId: Long): List<CourseEntity>
+
+    /** 同名课以首条为准，表内顺序与 getForTimetable 保持一致。 */
+    @Query(
+        """
+        SELECT c.id, c.timetableId, c.name, c.colorIndex
+        FROM courses c JOIN timetables t ON t.id = c.timetableId
+        ORDER BY t.sortOrder, t.id, c.day, c.startSection, c.name, c.id
+        """,
+    )
+    suspend fun getCourseColors(): List<CourseColorRow>
+
+    @Update(entity = CourseEntity::class)
+    suspend fun updateColors(changes: List<CourseColorUpdate>)
+
+    @Query("SELECT DISTINCT colorIndex FROM courses WHERE timetableId = :timetableId")
+    suspend fun usedColorIndexes(timetableId: Long): List<Int>
 
     @Query("SELECT * FROM courses WHERE id = :id")
     suspend fun getById(id: Long): CourseEntity?
@@ -43,6 +83,18 @@ interface CourseDao {
     @Query("SELECT COUNT(*) FROM courses WHERE timetableId = :timetableId")
     suspend fun countForTimetable(timetableId: Long): Int
 
+    @Query(
+        """
+        SELECT t.id AS timetableId,
+               (SELECT COUNT(*) FROM courses c WHERE c.timetableId = t.id) AS courseCount
+        FROM timetables t
+        """,
+    )
+    suspend fun countsByTimetable(): Map<
+        @MapColumn(columnName = "timetableId") Long,
+        @MapColumn(columnName = "courseCount") Int,
+    >
+
     /** 课程数观察流：课表设置页目标信息行（DESIGN §4.9）。 */
     @Query("SELECT COUNT(*) FROM courses WHERE timetableId = :timetableId")
     fun observeCountForTimetable(timetableId: Long): Flow<Int>
@@ -50,11 +102,24 @@ interface CourseDao {
 
 @Dao
 interface TimetableDao {
+    @Query("SELECT id, term FROM timetables ORDER BY sortOrder, id")
+    fun observeKeys(): Flow<List<TimetableKey>>
+
     @Query("SELECT * FROM timetables ORDER BY sortOrder, id")
     fun observeAll(): Flow<List<TimetableEntity>>
 
     @Query("SELECT * FROM timetables ORDER BY sortOrder, id")
     suspend fun getAll(): List<TimetableEntity>
+
+    /** 未配置开学日的课表仍可按学期号回退，同学期按 getAll 的顺序取第一张。 */
+    @Query(
+        """
+        SELECT t.id AS timetableId, t.term, s.startDate, s.totalWeeks
+        FROM timetables t LEFT JOIN semester_config s ON s.timetableId = t.id
+        ORDER BY t.sortOrder, t.id
+        """,
+    )
+    suspend fun getCandidates(): List<TimetableCandidateRow>
 
     @Query("SELECT * FROM timetables WHERE id = :id")
     suspend fun getById(id: Long): TimetableEntity?
@@ -293,10 +358,17 @@ interface TextbookDao {
     )
     fun observeForCourse(term: String, courseName: String): Flow<List<TextbookEntity>>
 
-    @Query("SELECT * FROM textbooks WHERE term = :term ORDER BY courseName, id")
-    suspend fun getForTerm(term: String): List<TextbookEntity>
+    @Query("SELECT EXISTS(SELECT 1 FROM textbooks WHERE term = :term)")
+    suspend fun hasForTerm(term: String): Boolean
 
-    /** 整学期教材的订阅流（今日页卡片显示教材名的数据源，按课程名分组后取书名）。 */
+    /** 今日页只需要书名。同一课程的多本教材按入库顺序保留，包括重名书。 */
+    @Query("SELECT courseName, title FROM textbooks WHERE term = :term ORDER BY courseName, id")
+    fun observeTitlesByCourse(term: String): Flow<Map<
+        @MapColumn(columnName = "courseName") String,
+        List<@MapColumn(columnName = "title") String>,
+    >>
+
+    /** 教材页需要完整书目信息。 */
     @Query("SELECT * FROM textbooks WHERE term = :term ORDER BY courseName, id")
     fun observeForTerm(term: String): Flow<List<TextbookEntity>>
 

@@ -72,7 +72,7 @@ class TimetableViewModel(
             timetables = sortTimetablesForDisplay(list),
             currentId = currentId,
             defaultSourceId = repo.defaultConfigSourceId(),
-            counts = list.associate { it.id to repo.timetableCourseCount(it.id) },
+            counts = repo.timetableCourseCounts(),
             message = msg,
             archive = progress,
         )

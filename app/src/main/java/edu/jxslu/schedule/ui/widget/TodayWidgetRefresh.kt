@@ -15,7 +15,6 @@ import androidx.work.WorkerParameters
 import edu.jxslu.schedule.Graph
 import edu.jxslu.schedule.domain.LocalTimeLike
 import edu.jxslu.schedule.domain.nextTodayBoundaryMinutes
-import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -78,11 +77,7 @@ internal object TodayWidgetRefresh {
      */
     private suspend fun scheduleNextBoundary(context: Context) {
         val repo = Graph.repository(context)
-        val semester = repo.semester.first()
-        val slots = repo.timeSlots.first()
-        val courses = repo.courses.first()
-        // 日期覆盖（调休 / 停课，§4.40）：放假当天没有边界点，顺延到次日
-        val overrides = repo.overridesFor()
+        val (semester, slots, courses, overrides) = repo.currentSchedule()
         val today = LocalDate.now()
         val now = LocalTimeLike.now()
 

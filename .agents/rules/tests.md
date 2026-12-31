@@ -2,7 +2,7 @@
 
 作用域：找「某个行为被哪个测试钉住」时读。跑法与结果汇总见 `AGENTS.md`「常用命令」。
 
-现数（2026-12-30 实测）：**263 个测试文件 / 2677 个 `@Test`**。改动后现查，不要照抄这个数字：
+现数（2026-12-31 实测）：**265 个测试文件 / 2689 个 `@Test`**。改动后现查，不要照抄这个数字：
 
 ```powershell
 (Get-ChildItem -Recurse app\src\test -Filter *.kt).Count
@@ -39,6 +39,7 @@ JSON（2026-10-07 抓的 2026-2027-1 页面，老师姓名已替换为「某老�
 ## 清单
 
 `ScheduleCalculatorTest`、`TimeSlotRulesTest`、`TimeSlotScheduleTest`（作息不变量）、
+`TimetableQueriesTest`（跨课表配色隔离、同名首条、无改善不重排、缺失配置时的学期回退、默认课表与失效选择的回退顺序）、
 `WeekGridLayoutTest`（网格几何）、`QiangzhiScheduleParserTest`、`SyjxScheduleParserTest`、
 `CasSessionTest`（会话编排：可信期/闸门/验证码不计数/并发只登一次/回灌续期/没凭证时回灌网页会话并校验，校验不过不点信任期）、
 `SessionCookieRulesTest`（「网页里有没有会话」：只认会话标识，`bzb_*` 这类站点标记不算）、
