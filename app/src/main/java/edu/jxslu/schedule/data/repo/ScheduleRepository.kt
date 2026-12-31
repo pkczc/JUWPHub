@@ -2,6 +2,8 @@ package edu.jxslu.schedule.data.repo
 
 import edu.jxslu.schedule.Graph
 import edu.jxslu.schedule.data.DefaultData
+import edu.jxslu.schedule.data.local.CourseColorRow
+import edu.jxslu.schedule.data.local.CourseColorUpdate
 import edu.jxslu.schedule.data.local.CourseEntity
 import edu.jxslu.schedule.data.local.CurriculumCourseEntity
 import edu.jxslu.schedule.data.local.DateOverrideEntity
@@ -753,6 +755,8 @@ class ScheduleRepository(
 
     suspend fun timetableCourseCount(id: Long): Int = db.courseDao().countForTimetable(id)
 
+    suspend fun timetableCourseCounts(): Map<Long, Int> = db.courseDao().countsByTimetable()
+
     suspend fun allTimetables(): List<Timetable> = db.timetableDao().getAll().map { it.toDomain() }
 
     /**
@@ -829,17 +833,8 @@ class ScheduleRepository(
         return true
     }
 
-    /** 当前所有课表的自动选表候选（只认带学期号且配置了开学日的）。 */
     private suspend fun timetableCandidates(): List<CurrentTimetableRules.Candidate> =
-        db.timetableDao().getAll().map { entity ->
-            val config = db.semesterConfigDao().getForTimetable(entity.id)
-            CurrentTimetableRules.Candidate(
-                timetableId = entity.id,
-                term = entity.term,
-                startDate = config?.startDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
-                totalWeeks = config?.totalWeeks ?: 0,
-            )
-        }
+        db.timetableDao().getCandidates().map { it.toCandidate() }
 
     /** 用户此刻若没手动选表，自动规则会选哪张（用于记录手动选表后的覆盖基线）。 */
     private suspend fun autoPickedTimetableId(): Long? {
@@ -936,36 +931,10 @@ class ScheduleRepository(
         )
     }
 
-    /**
-     * 既有课程撞色自愈（按课表逐张做：配色以课表为 scope，跨课表的名次互不相干）。
-     *
-     * 根因：调色板 12→16 之前入库的课按 12 取模分配，不同课名超过 12 个时必然回绕撞色。
-     * 色值存在数据库里，扩色板救不了旧数据，所以在启动时检测一次：
-     * 若按「课名排序名次」重排能减少撞色才整体重排；确定性映射保证幂等。
-     */
     private suspend fun rebalanceCourseColorsIfColliding() {
-        db.timetableDao().getAll().forEach { t ->
-            val courses = getTimetableCourses(t.id)
-            if (courses.isEmpty()) return@forEach
-
-            fun collisionCount(mapping: Map<String, Int>): Int =
-                mapping.values.groupingBy { it }.eachCount().count { it.value > 1 }
-
-            val current = courses.groupBy { it.name }
-                .mapValues { (_, group) -> group.first().colorIndex }
-            val target = ScheduleCalculator.colorIndexesBySortedName(current.keys)
-
-            if (collisionCount(target) >= collisionCount(current)) return@forEach
-
-            courses
-                .filter { it.colorIndex != target[it.name] }
-                .forEach {
-                    db.courseDao().upsert(
-                        CourseEntity.fromDomain(it.copy(colorIndex = target[it.name] ?: it.colorIndex))
-                            .copy(timetableId = t.id),
-                    )
-                }
-        }
+        val dao = db.courseDao()
+        val changes = courseColorChanges(dao.getCourseColors())
+        if (changes.isNotEmpty()) dao.updateColors(changes)
     }
 
     // ------------------------------------------------------------------
@@ -975,16 +944,13 @@ class ScheduleRepository(
     private suspend fun getTimetableCourses(timetableId: Long): List<Course> =
         db.courseDao().getForTimetable(timetableId).map { it.toDomain() }
 
-    private suspend fun usedColorIndexes(timetableId: Long): List<Int> =
-        db.courseDao().getForTimetable(timetableId).map { it.colorIndex }
-
     suspend fun upsertCourse(course: Course): Long {
         val timetableId = currentTimetableId.first()
         // 只有新增的课才重新配色；已有课程保留原色，避免改一门课把整屏颜色打乱
         val target = if (course.id > 0 || course.colorIndex != 0) {
             course
         } else {
-            course.copy(colorIndex = ScheduleCalculator.nextColorIndex(usedColorIndexes(timetableId)))
+            course.copy(colorIndex = ScheduleCalculator.nextColorIndex(db.courseDao().usedColorIndexes(timetableId)))
         }
         return db.courseDao().upsert(CourseEntity.fromDomain(target).copy(timetableId = timetableId))
     }
@@ -2043,3 +2009,25 @@ data class AppShellPrefs(
     val bgImageBlur: Float = 0f,
     val bgImageScale: BgScale = BgScale.Fill,
 )
+
+/** 旧色板扩容后逐表检查。只有按课名重排能减少撞色时，才更新该表有变化的行。 */
+internal fun courseColorChanges(rows: List<CourseColorRow>): List<CourseColorUpdate> {
+    fun collisionCount(colors: Collection<Int>): Int =
+        colors.groupingBy { it }.eachCount().count { it.value > 1 }
+
+    val changes = mutableListOf<CourseColorUpdate>()
+    for (courses in rows.groupBy { it.timetableId }.values) {
+        val current = mutableMapOf<String, Int>()
+        for (course in courses) current.putIfAbsent(course.name, course.colorIndex)
+        val collisions = collisionCount(current.values)
+        if (collisions == 0) continue
+
+        val target = ScheduleCalculator.colorIndexesBySortedName(current.keys)
+        if (collisionCount(target.values) >= collisions) continue
+        for (course in courses) {
+            val color = target[course.name] ?: continue
+            if (color != course.colorIndex) changes += CourseColorUpdate(course.id, color)
+        }
+    }
+    return changes
+}
